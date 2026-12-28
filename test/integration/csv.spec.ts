@@ -1,42 +1,44 @@
 import * as assert from 'assert';
-import { PsbtInput } from 'bip174/src/lib/interfaces';
-import ECPairFactory from 'ecpairgrs';
+import { PsbtInput } from 'bip174';
+import ECPairFactory from 'ecpair';
 import * as ecc from 'tiny-secp256k1';
 import { before, describe, it } from 'mocha';
-import * as bitcoin from '../..';
-import { regtestUtils } from './_regtest';
+import * as bitcoin from 'bitcoinjs-lib';
+import { regtestUtils } from './_regtest.js';
+import { reverseBuffer } from 'bitcoinjs-lib/src/bufferutils';
+import * as tools from 'uint8array-tools';
 
 const ECPair = ECPairFactory(ecc);
 const regtest = regtestUtils.network;
-const bip68 = require('bip68');
-const varuint = require('varuint-bitcoin');
+import bip68 from 'bip68';
+import * as varuint from 'varuint-bitcoin';
 
-function toOutputScript(address: string): Buffer {
+function toOutputScript(address: string): Uint8Array {
   return bitcoin.address.toOutputScript(address, regtest);
 }
 
-function idToHash(txid: string): Buffer {
-  return Buffer.from(txid, 'hex').reverse();
+function idToHash(txid: string): Uint8Array {
+  return reverseBuffer(tools.fromHex(txid));
 }
 
 const alice = ECPair.fromWIF(
-  'cScfkGjbzzoeewVWmU2hYPUHeVGJRDdFt7WhmrVVGkxpmPRLx3SV',
+  'cScfkGjbzzoeewVWmU2hYPUHeVGJRDdFt7WhmrVVGkxpmPP8BHWe',
   regtest,
 );
 const bob = ECPair.fromWIF(
-  'cMkopUXKWsEzAjfa1zApksGRwjVpJRB3831qM9W4gKZsLwmtWZwh',
+  'cMkopUXKWsEzAjfa1zApksGRwjVpJRB3831qM9W4gKZsLwjHXA9x',
   regtest,
 );
 const charles = ECPair.fromWIF(
-  'cMkopUXKWsEzAjfa1zApksGRwjVpJRB3831qM9W4gKZsMSaDrcKm',
+  'cMkopUXKWsEzAjfa1zApksGRwjVpJRB3831qM9W4gKZsMSb4Ubnf',
   regtest,
 );
 const dave = ECPair.fromWIF(
-  'cMkopUXKWsEzAjfa1zApksGRwjVpJRB3831qM9W4gKZsMwWFc7WF',
+  'cMkopUXKWsEzAjfa1zApksGRwjVpJRB3831qM9W4gKZsMwS4pqnx',
   regtest,
 );
 
-describe('groestlcoinjs-lib (transactions w/ CSV)', () => {
+describe('bitcoinjs-lib (transactions w/ CSV)', () => {
   // force update MTP
   before(async () => {
     await regtestUtils.mine(11);
@@ -45,25 +47,25 @@ describe('groestlcoinjs-lib (transactions w/ CSV)', () => {
   const hashType = bitcoin.Transaction.SIGHASH_ALL;
 
   interface KeyPair {
-    publicKey: Buffer;
+    publicKey: Uint8Array;
   }
   // IF MTP (from when confirmed) > seconds, _alice can redeem
   function csvCheckSigOutput(
     _alice: KeyPair,
     _bob: KeyPair,
     sequence: number,
-  ): Buffer {
+  ): Uint8Array {
     return bitcoin.script.fromASM(
       `
       OP_IF
-          ${bitcoin.script.number.encode(sequence).toString('hex')}
+          ${tools.toHex(bitcoin.script.number.encode(sequence))}
           OP_CHECKSEQUENCEVERIFY
           OP_DROP
       OP_ELSE
-          ${_bob.publicKey.toString('hex')}
+          ${tools.toHex(_bob.publicKey)}
           OP_CHECKSIGVERIFY
       OP_ENDIF
-      ${_alice.publicKey.toString('hex')}
+      ${tools.toHex(_alice.publicKey)}
       OP_CHECKSIG
     `
         .trim()
@@ -77,7 +79,7 @@ describe('groestlcoinjs-lib (transactions w/ CSV)', () => {
 
   // Ref: https://github.com/bitcoinbook/bitcoinbook/blob/f8b883dcd4e3d1b9adf40fed59b7e898fbd9241f/ch07.asciidoc#complex-script-example
 
-  // Note: groestlcoinjs-lib will not offer specific support for problems with
+  // Note: bitcoinjs-lib will not offer specific support for problems with
   //       advanced script usages such as below. Use at your own risk.
   function complexCsvOutput(
     _alice: KeyPair,
@@ -86,30 +88,30 @@ describe('groestlcoinjs-lib (transactions w/ CSV)', () => {
     _dave: KeyPair,
     sequence1: number,
     sequence2: number,
-  ): Buffer {
+  ): Uint8Array {
     return bitcoin.script.fromASM(
       `
       OP_IF
           OP_IF
               OP_2
           OP_ELSE
-              ${bitcoin.script.number.encode(sequence1).toString('hex')}
+              ${tools.toHex(bitcoin.script.number.encode(sequence1))}
               OP_CHECKSEQUENCEVERIFY
               OP_DROP
-              ${_alice.publicKey.toString('hex')}
+              ${tools.toHex(_alice.publicKey)}
               OP_CHECKSIGVERIFY
               OP_1
           OP_ENDIF
-          ${_bob.publicKey.toString('hex')}
-          ${_charles.publicKey.toString('hex')}
-          ${_dave.publicKey.toString('hex')}
+          ${tools.toHex(_bob.publicKey)}
+          ${tools.toHex(_charles.publicKey)}
+          ${tools.toHex(_dave.publicKey)}
           OP_3
           OP_CHECKMULTISIG
       OP_ELSE
-          ${bitcoin.script.number.encode(sequence2).toString('hex')}
+          ${tools.toHex(bitcoin.script.number.encode(sequence2))}
           OP_CHECKSEQUENCEVERIFY
           OP_DROP
-          ${_alice.publicKey.toString('hex')}
+          ${tools.toHex(_alice.publicKey)}
           OP_CHECKSIG
       OP_ENDIF
     `
@@ -119,7 +121,7 @@ describe('groestlcoinjs-lib (transactions w/ CSV)', () => {
   }
 
   // expiry will pass, {Alice's signature} OP_TRUE
-  it.skip(
+  it(
     'can create (and broadcast via 3PBP) a Transaction where Alice can redeem ' +
       'the output after the expiry (in the future) (simple CHECKSEQUENCEVERIFY)',
     async () => {
@@ -151,7 +153,7 @@ describe('groestlcoinjs-lib (transactions w/ CSV)', () => {
         })
         .addOutput({
           address: regtestUtils.RANDOM_ADDRESS,
-          value: 7e4,
+          value: BigInt(7e4),
         })
         .signInput(0, alice)
         .finalizeInput(0, csvGetFinalScripts) // See csvGetFinalScripts below
@@ -171,10 +173,10 @@ describe('groestlcoinjs-lib (transactions w/ CSV)', () => {
         value: 7e4,
       });
     },
-  );
+  ).timeout(8000);
 
   // expiry in the future, {Alice's signature} OP_TRUE
-  it.skip(
+  it(
     'can create (but fail to broadcast via 3PBP) a Transaction where Alice ' +
       'attempts to redeem before the expiry (simple CHECKSEQUENCEVERIFY)',
     async () => {
@@ -193,7 +195,7 @@ describe('groestlcoinjs-lib (transactions w/ CSV)', () => {
       const tx = new bitcoin.Transaction();
       tx.version = 2;
       tx.addInput(idToHash(unspent.txId), unspent.vout, sequence);
-      tx.addOutput(toOutputScript(regtestUtils.RANDOM_ADDRESS), 1e4);
+      tx.addOutput(toOutputScript(regtestUtils.RANDOM_ADDRESS), BigInt(1e4));
 
       // {Alice's signature} OP_TRUE
       const signatureHash = tx.hashForSignature(
@@ -224,10 +226,10 @@ describe('groestlcoinjs-lib (transactions w/ CSV)', () => {
         }, /Error: non-BIP68-final/);
       });
     },
-  );
+  ).timeout(8000);
 
   // Check first combination of complex CSV, 2 of 3
-  it.skip(
+  it(
     'can create (and broadcast via 3PBP) a Transaction where Bob and Charles ' +
       'can send (complex CHECKSEQUENCEVERIFY)',
     async () => {
@@ -255,7 +257,7 @@ describe('groestlcoinjs-lib (transactions w/ CSV)', () => {
       const tx = new bitcoin.Transaction();
       tx.version = 2;
       tx.addInput(idToHash(unspent.txId), unspent.vout);
-      tx.addOutput(toOutputScript(regtestUtils.RANDOM_ADDRESS), 7e4);
+      tx.addOutput(toOutputScript(regtestUtils.RANDOM_ADDRESS), BigInt(7e4));
 
       // OP_0 {Bob sig} {Charles sig} OP_TRUE OP_TRUE
       const signatureHash = tx.hashForSignature(
@@ -291,10 +293,10 @@ describe('groestlcoinjs-lib (transactions w/ CSV)', () => {
         value: 7e4,
       });
     },
-  );
+  ).timeout(8000);
 
   // Check first combination of complex CSV, mediator + 1 of 3 after 2 blocks
-  it.skip(
+  it(
     'can create (and broadcast via 3PBP) a Transaction where Alice (mediator) ' +
       'and Bob can send after 2 blocks (complex CHECKSEQUENCEVERIFY)',
     async () => {
@@ -322,7 +324,7 @@ describe('groestlcoinjs-lib (transactions w/ CSV)', () => {
       const tx = new bitcoin.Transaction();
       tx.version = 2;
       tx.addInput(idToHash(unspent.txId), unspent.vout, sequence1); // Set sequence1 for input
-      tx.addOutput(toOutputScript(regtestUtils.RANDOM_ADDRESS), 7e4);
+      tx.addOutput(toOutputScript(regtestUtils.RANDOM_ADDRESS), BigInt(7e4));
 
       // OP_0 {Bob sig} {Alice mediator sig} OP_FALSE OP_TRUE
       const signatureHash = tx.hashForSignature(
@@ -361,10 +363,10 @@ describe('groestlcoinjs-lib (transactions w/ CSV)', () => {
         value: 7e4,
       });
     },
-  );
+  ).timeout(8000);
 
   // Check first combination of complex CSV, mediator after 5 blocks
-  it.skip(
+  it(
     'can create (and broadcast via 3PBP) a Transaction where Alice (mediator) ' +
       'can send after 5 blocks (complex CHECKSEQUENCEVERIFY)',
     async () => {
@@ -392,7 +394,7 @@ describe('groestlcoinjs-lib (transactions w/ CSV)', () => {
       const tx = new bitcoin.Transaction();
       tx.version = 2;
       tx.addInput(idToHash(unspent.txId), unspent.vout, sequence2); // Set sequence2 for input
-      tx.addOutput(toOutputScript(regtestUtils.RANDOM_ADDRESS), 7e4);
+      tx.addOutput(toOutputScript(regtestUtils.RANDOM_ADDRESS), BigInt(7e4));
 
       // {Alice mediator sig} OP_FALSE
       const signatureHash = tx.hashForSignature(
@@ -428,7 +430,7 @@ describe('groestlcoinjs-lib (transactions w/ CSV)', () => {
         value: 7e4,
       });
     },
-  );
+  ).timeout(8000);
 });
 
 // This function is used to finalize a CSV transaction using PSBT.
@@ -436,13 +438,13 @@ describe('groestlcoinjs-lib (transactions w/ CSV)', () => {
 function csvGetFinalScripts(
   inputIndex: number,
   input: PsbtInput,
-  script: Buffer,
+  script: Uint8Array,
   isSegwit: boolean,
   isP2SH: boolean,
   isP2WSH: boolean,
 ): {
-  finalScriptSig: Buffer | undefined;
-  finalScriptWitness: Buffer | undefined;
+  finalScriptSig: Uint8Array | undefined;
+  finalScriptWitness: Uint8Array | undefined;
 } {
   // Step 1: Check to make sure the meaningful script matches what you expect.
   const decompiled = bitcoin.script.decompile(script);
@@ -477,11 +479,11 @@ function csvGetFinalScripts(
       redeem: payment,
     });
 
-  function witnessStackToScriptWitness(witness: Buffer[]): Buffer {
-    let buffer = Buffer.allocUnsafe(0);
+  function witnessStackToScriptWitness(witness: Uint8Array[]): Uint8Array {
+    let buffer = new Uint8Array(0);
 
-    function writeSlice(slice: Buffer): void {
-      buffer = Buffer.concat([buffer, Buffer.from(slice)]);
+    function writeSlice(slice: Uint8Array): void {
+      buffer = Buffer.concat([buffer, slice]);
     }
 
     function writeVarInt(i: number): void {
@@ -492,12 +494,12 @@ function csvGetFinalScripts(
       varuint.encode(i, buffer, currentLen);
     }
 
-    function writeVarSlice(slice: Buffer): void {
+    function writeVarSlice(slice: Uint8Array): void {
       writeVarInt(slice.length);
       writeSlice(slice);
     }
 
-    function writeVector(vector: Buffer[]): void {
+    function writeVector(vector: Uint8Array[]): void {
       writeVarInt(vector.length);
       vector.forEach(writeVarSlice);
     }

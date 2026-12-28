@@ -1,24 +1,24 @@
 Description
 ------------
 
-This directory contains data-driven tests for various aspects of Groestlcoin.
+This directory contains data-driven tests for various aspects of Bitcoin.
 
 
-Groestlcoinjs-lib notes
+Bitcoinjs-lib notes
 -------------------
 
-This directory does not contain all the Groestlcoin core tests.
+This directory does not contain all the Bitcoin core tests.
 Missing core test data includes:
 
 * `alertTests.raw`
-	Groestlcoin-js does not interact with the Groestlcoin network directly.
+	Bitcoin-js does not interact with the Bitcoin network directly.
 
 * `tx_invalid.json`
-	Groestlcoin-js can not evaluate Scripts, making testing this irrelevant.
+	Bitcoin-js can not evaluate Scripts, making testing this irrelevant.
 	It can decode valid Transactions, therefore `tx_valid.json` remains.
 
 * `script*.json`
-	Groestlcoin-js can not evaluate Scripts, making testing this irrelevant.
+	Bitcoin-js can not evaluate Scripts, making testing this irrelevant.
 
 
 License

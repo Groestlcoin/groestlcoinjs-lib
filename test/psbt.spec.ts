@@ -1,34 +1,67 @@
 import * as assert from 'assert';
-import BIP32Factory from 'bip32grs';
+import * as BIP32Factory from 'bip32';
 import * as ecc from 'tiny-secp256k1';
 import * as crypto from 'crypto';
-import ECPairFactory from 'ecpairgrs';
+import ECPairFactory from 'ecpair';
 import { describe, it } from 'mocha';
 
-import { convertScriptTree } from './payments.utils';
-import { LEAF_VERSION_TAPSCRIPT } from '../src/payments/bip341';
-import { tapTreeToList, tapTreeFromList } from '../src/psbt/bip371';
-import { Taptree } from '../src/types';
-import { initEccLib } from '../src';
+import { convertScriptTree } from './payments.utils.js';
+import { LEAF_VERSION_TAPSCRIPT } from 'bitcoinjs-lib/src/payments/bip341';
+import { tapTreeToList, tapTreeFromList } from 'bitcoinjs-lib/src/psbt/bip371';
+import type { Taptree } from 'bitcoinjs-lib/src/types';
+import { initEccLib } from 'bitcoinjs-lib';
+import * as tools from 'uint8array-tools';
 
-const bip32 = BIP32Factory(ecc);
+const rng = (size: number) => crypto.randomBytes(size);
+
+const bip32 = BIP32Factory.BIP32Factory(ecc);
 const ECPair = ECPairFactory(ecc);
 
-import { networks as NETWORKS, payments, Psbt, Signer, SignerAsync } from '..';
+import {
+  crypto as bitcoinCrypto,
+  Psbt,
+  networks as NETWORKS,
+  payments,
+  Signer,
+  SignerAsync,
+  toXOnly,
+  Transaction,
+} from 'bitcoinjs-lib';
 
-import * as preFixtures from './fixtures/psbt.json';
-import * as taprootFixtures from './fixtures/p2tr.json';
+import preFixtures from './fixtures/psbt.json';
+import taprootFixtures from './fixtures/p2tr.json';
 
 const validator = (
-  pubkey: Buffer,
-  msghash: Buffer,
-  signature: Buffer,
+  pubkey: Uint8Array,
+  msghash: Uint8Array,
+  signature: Uint8Array,
 ): boolean => ECPair.fromPublicKey(pubkey).verify(msghash, signature);
 
+function toBip174Format(data: unknown): any {
+  if (typeof data !== 'object' || data === null) {
+    return data;
+  }
+
+  if (Array.isArray(data)) {
+    return data.map(toBip174Format);
+  }
+
+  if (Buffer.isBuffer(data)) {
+    return Uint8Array.from(data);
+  }
+
+  return Object.fromEntries(
+    Object.entries(data).map(([key, value]) => [
+      key,
+      key === 'value' ? BigInt(value) : toBip174Format(value),
+    ]),
+  );
+}
+
 const schnorrValidator = (
-  pubkey: Buffer,
-  msghash: Buffer,
-  signature: Buffer,
+  pubkey: Uint8Array,
+  msghash: Uint8Array,
+  signature: Uint8Array,
 ): boolean => ecc.verifySchnorr(msghash, pubkey, signature);
 
 const initBuffers = (object: any): typeof preFixtures =>
@@ -51,7 +84,10 @@ const upperCaseFirstLetter = (str: string): string =>
 const toAsyncSigner = (signer: Signer): SignerAsync => {
   const ret: SignerAsync = {
     publicKey: signer.publicKey,
-    sign: (hash: Buffer, lowerR: boolean | undefined): Promise<Buffer> => {
+    sign: (
+      hash: Uint8Array,
+      lowerR: boolean | undefined,
+    ): Promise<Uint8Array> => {
       return new Promise((resolve, rejects): void => {
         setTimeout(() => {
           try {
@@ -66,10 +102,10 @@ const toAsyncSigner = (signer: Signer): SignerAsync => {
   };
   return ret;
 };
-const failedAsyncSigner = (publicKey: Buffer): SignerAsync => {
+const failedAsyncSigner = (publicKey: Uint8Array): SignerAsync => {
   return {
     publicKey,
-    sign: (__: Buffer): Promise<Buffer> => {
+    sign: (__: Uint8Array): Promise<Uint8Array> => {
       return new Promise((_, reject): void => {
         setTimeout(() => {
           reject(new Error('sign failed'));
@@ -103,8 +139,8 @@ describe(`Psbt`, () => {
     });
 
     fixtures.bip174.failSignChecks.forEach(f => {
-      const keyPair = ECPair.makeRandom();
-      it.skip(`Fails Signer checks: ${f.description}`, () => {
+      const keyPair = ECPair.makeRandom({ rng });
+      it(`Fails Signer checks: ${f.description}`, () => {
         const psbt = Psbt.fromBase64(f.psbt);
         assert.throws(() => {
           psbt.signInput(f.inputToCheck, keyPair);
@@ -120,7 +156,7 @@ describe(`Psbt`, () => {
         }
         for (const output of f.outputs) {
           const script = Buffer.from(output.script, 'hex');
-          psbt.addOutput({ ...output, script });
+          psbt.addOutput({ value: BigInt(output.value), script });
         }
         assert.strictEqual(psbt.toBase64(), f.result);
       });
@@ -128,7 +164,9 @@ describe(`Psbt`, () => {
 
     fixtures.bip174.updater.forEach(f => {
       it('Updates PSBT to the expected result', () => {
-        if (f.isTaproot) initEccLib(ecc);
+        if (f.isTaproot) {
+          initEccLib(ecc);
+        }
         const psbt = Psbt.fromBase64(f.psbt);
 
         for (const inputOrOutput of ['input', 'output']) {
@@ -136,7 +174,7 @@ describe(`Psbt`, () => {
           if (fixtureData) {
             for (const [i, data] of fixtureData.entries()) {
               const txt = upperCaseFirstLetter(inputOrOutput);
-              (psbt as any)[`update${txt}`](i, data);
+              (psbt as any)[`update${txt}`](i, toBip174Format(data));
             }
           }
         }
@@ -173,7 +211,7 @@ describe(`Psbt`, () => {
 
         psbts[0].combine(psbts[1]);
 
-        // Produces a different Base64 string due to implemetation specific key-value ordering.
+        // Produces a different Base64 string due to implementation specific key-value ordering.
         // That means this test will fail:
         // assert.strictEqual(psbts[0].toBase64(), f.result)
         // However, if we compare the actual PSBT properties we can see they are logically identical:
@@ -230,7 +268,7 @@ describe(`Psbt`, () => {
     });
   });
 
-  describe.skip('signInputAsync', () => {
+  describe('signInputAsync', () => {
     fixtures.signInput.checks.forEach(f => {
       it(f.description, async () => {
         if (f.isTaproot) initEccLib(ecc);
@@ -286,7 +324,7 @@ describe(`Psbt`, () => {
     });
   });
 
-  describe.skip('signInput', () => {
+  describe('signInput', () => {
     fixtures.signInput.checks.forEach(f => {
       it(f.description, () => {
         if (f.isTaproot) initEccLib(ecc);
@@ -318,7 +356,7 @@ describe(`Psbt`, () => {
     });
   });
 
-  describe.skip('signAllInputsAsync', () => {
+  describe('signAllInputsAsync', () => {
     fixtures.signInput.checks.forEach(f => {
       if (f.description === 'checks the input exists') return;
       it(f.description, async () => {
@@ -349,7 +387,7 @@ describe(`Psbt`, () => {
     });
   });
 
-  describe.skip('signAllInputs', () => {
+  describe('signAllInputs', () => {
     fixtures.signInput.checks.forEach(f => {
       if (f.description === 'checks the input exists') return;
       it(f.description, () => {
@@ -380,7 +418,7 @@ describe(`Psbt`, () => {
     });
   });
 
-  describe.skip('signInputHDAsync', () => {
+  describe('signInputHDAsync', () => {
     fixtures.signInputHD.checks.forEach(f => {
       it(f.description, async () => {
         if (f.shouldSign) {
@@ -413,7 +451,7 @@ describe(`Psbt`, () => {
     });
   });
 
-  describe.skip('signInputHD', () => {
+  describe('signInputHD', () => {
     fixtures.signInputHD.checks.forEach(f => {
       it(f.description, () => {
         if (f.shouldSign) {
@@ -446,7 +484,7 @@ describe(`Psbt`, () => {
     });
   });
 
-  describe.skip('signAllInputsHDAsync', () => {
+  describe('signAllInputsHDAsync', () => {
     fixtures.signInputHD.checks.forEach(f => {
       it(f.description, async () => {
         if (f.shouldSign) {
@@ -475,7 +513,7 @@ describe(`Psbt`, () => {
     });
   });
 
-  describe.skip('signAllInputsHD', () => {
+  describe('signAllInputsHD', () => {
     fixtures.signInputHD.checks.forEach(f => {
       it(f.description, () => {
         if (f.shouldSign) {
@@ -560,11 +598,8 @@ describe(`Psbt`, () => {
       }, new RegExp('No script found for input #0'));
       psbt.updateInput(0, {
         witnessUtxo: {
-          script: Buffer.from(
-            '0014d85c2b71d0060b09c9886aeb815e50991dda124d',
-            'hex',
-          ),
-          value: 2e5,
+          script: tools.fromHex('0014d85c2b71d0060b09c9886aeb815e50991dda124d'),
+          value: BigInt(2e5),
         },
       });
       assert.throws(() => {
@@ -629,13 +664,13 @@ describe(`Psbt`, () => {
           }, new RegExp(f.exception));
         } else {
           assert.doesNotThrow(() => {
-            psbt.addOutput(f.outputData as any);
+            psbt.addOutput(toBip174Format(f.outputData));
           });
           if (f.result) {
             assert.strictEqual(psbt.toBase64(), f.result);
           }
           assert.doesNotThrow(() => {
-            psbt.addOutputs([f.outputData as any]);
+            psbt.addOutputs([toBip174Format(f.outputData)]);
           });
         }
       });
@@ -690,26 +725,27 @@ describe(`Psbt`, () => {
   });
 
   describe('getInputType', () => {
-    const key = ECPair.makeRandom();
+    const key = ECPair.makeRandom({ rng });
     const { publicKey } = key;
-    const p2wpkhPub = (pubkey: Buffer): Buffer =>
+    const p2wpkhPub = (pubkey: Uint8Array): Uint8Array =>
       payments.p2wpkh({
         pubkey,
       }).output!;
-    const p2pkhPub = (pubkey: Buffer): Buffer =>
+    const p2pkhPub = (pubkey: Uint8Array): Uint8Array =>
       payments.p2pkh({
         pubkey,
       }).output!;
-    const p2shOut = (output: Buffer): Buffer =>
+    const p2shOut = (output: Uint8Array): Uint8Array =>
       payments.p2sh({
         redeem: { output },
       }).output!;
-    const p2wshOut = (output: Buffer): Buffer =>
+    const p2wshOut = (output: Uint8Array): Uint8Array =>
       payments.p2wsh({
         redeem: { output },
       }).output!;
-    const p2shp2wshOut = (output: Buffer): Buffer => p2shOut(p2wshOut(output));
-    const noOuter = (output: Buffer): Buffer => output;
+    const p2shp2wshOut = (output: Uint8Array): Uint8Array =>
+      p2shOut(p2wshOut(output));
+    const noOuter = (output: Uint8Array): Uint8Array => output;
 
     function getInputTypeTest({
       innerScript,
@@ -726,14 +762,14 @@ describe(`Psbt`, () => {
           index: 0,
           witnessUtxo: {
             script: outerScript(innerScript(publicKey)),
-            value: 2e3,
+            value: BigInt(2e3),
           },
           ...(redeemGetter ? { redeemScript: redeemGetter(publicKey) } : {}),
           ...(witnessGetter ? { witnessScript: witnessGetter(publicKey) } : {}),
         })
         .addOutput({
           script: Buffer.from('0014d85c2b71d0060b09c9886aeb815e50991dda124d'),
-          value: 1800,
+          value: BigInt(1800),
         });
       if (finalize) psbt.signInput(0, key).finalizeInput(0);
       const type = psbt.getInputType(0);
@@ -780,7 +816,7 @@ describe(`Psbt`, () => {
       {
         innerScript: p2pkhPub,
         outerScript: p2shp2wshOut,
-        redeemGetter: (pk: Buffer): Buffer => p2wshOut(p2pkhPub(pk)),
+        redeemGetter: (pk: Uint8Array): Uint8Array => p2wshOut(p2pkhPub(pk)),
         witnessGetter: p2pkhPub,
         expectedType: 'p2sh-p2wsh-pubkeyhash',
       },
@@ -788,7 +824,7 @@ describe(`Psbt`, () => {
   });
 
   describe('inputHasHDKey', () => {
-    it.skip('should return true if HD key is present', () => {
+    it('should return true if HD key is present', () => {
       const root = bip32.fromSeed(crypto.randomBytes(32));
       const root2 = bip32.fromSeed(crypto.randomBytes(32));
       const path = "m/0'/0";
@@ -823,7 +859,7 @@ describe(`Psbt`, () => {
 
       psbt.updateInput(0, {
         witnessUtxo: {
-          value: 1337,
+          value: 1337n,
           script: payments.p2sh({
             redeem: { output: Buffer.from([0x51]) },
           }).output!,
@@ -838,7 +874,7 @@ describe(`Psbt`, () => {
 
       psbt.updateInput(0, {
         witnessUtxo: {
-          value: 1337,
+          value: 1337n,
           script: payments.p2wsh({
             redeem: { output: Buffer.from([0x51]) },
           }).output!,
@@ -853,7 +889,7 @@ describe(`Psbt`, () => {
 
       psbt.updateInput(0, {
         witnessUtxo: {
-          value: 1337,
+          value: 1337n,
           script: payments.p2sh({
             redeem: payments.p2wsh({
               redeem: { output: Buffer.from([0x51]) },
@@ -880,7 +916,7 @@ describe(`Psbt`, () => {
   });
 
   describe('outputHasHDKey', () => {
-    it.skip('should return true if HD key is present', () => {
+    it('should return true if HD key is present', () => {
       const root = bip32.fromSeed(crypto.randomBytes(32));
       const root2 = bip32.fromSeed(crypto.randomBytes(32));
       const path = "m/0'/0";
@@ -895,7 +931,7 @@ describe(`Psbt`, () => {
             '0014000102030405060708090a0b0c0d0e0f00010203',
             'hex',
           ),
-          value: 2000,
+          value: 2000n,
           bip32Derivation: [
             {
               masterFingerprint: root.fingerprint,
@@ -921,7 +957,7 @@ describe(`Psbt`, () => {
           script: payments.p2sh({
             redeem: { output: Buffer.from([0x51]) },
           }).output!,
-          value: 1337,
+          value: 1337n,
         });
 
       assert.throws(() => {
@@ -974,7 +1010,7 @@ describe(`Psbt`, () => {
     });
   });
 
-  describe.skip('clone', () => {
+  describe('clone', () => {
     it('Should clone a psbt exactly with no reference', () => {
       const f = fixtures.clone;
       const psbt = Psbt.fromBase64(f.psbt);
@@ -1003,7 +1039,7 @@ describe(`Psbt`, () => {
     });
   });
 
-  describe.skip('validateSignaturesOfInput', () => {
+  describe('validateSignaturesOfInput', () => {
     const f = fixtures.validateSignaturesOfInput;
     it('Correctly validates a signature', () => {
       const psbt = Psbt.fromBase64(f.psbt);
@@ -1157,7 +1193,7 @@ describe(`Psbt`, () => {
       }));
 
       assert.throws(() => {
-        tapTreeToList(tree as Taptree);
+        tapTreeToList(tree as unknown as Taptree);
       }, new RegExp('Cannot convert taptree to tapleaf list. Expecting a tapree structure.'));
     });
   });
@@ -1177,6 +1213,282 @@ describe(`Psbt`, () => {
       (psbt as any).__CACHE.__FEE_RATE = undefined;
       assert.strictEqual(psbt.getFeeRate(), f.fee);
     });
+  });
+
+  describe('prevout resolution', () => {
+    const key = ECPair.fromPrivateKey(Buffer.alloc(32, 1));
+    const otherKey = ECPair.fromPrivateKey(Buffer.alloc(32, 2));
+    const value = 100000n;
+    const claimedValue = 2000n;
+    const outputValue = 1000n;
+    const conflictError = /Witness UTXO .*non-witness UTXO/;
+
+    function makeParent(script: Uint8Array, amount = value): Transaction {
+      const parent = new Transaction();
+      parent.addInput(Buffer.alloc(32, 3), 0);
+      parent.addOutput(script, amount);
+      return parent;
+    }
+
+    function makePsbt(
+      parent: Transaction,
+      inputData: Record<string, unknown>,
+    ): Psbt {
+      return new Psbt()
+        .addInput({
+          hash: parent.getId(),
+          index: 0,
+          ...inputData,
+        })
+        .addOutput({
+          script: payments.p2wpkh({ pubkey: otherKey.publicKey }).output!,
+          value: outputValue,
+        });
+    }
+
+    function signAndFinalize(psbt: Psbt): Psbt {
+      psbt.signInput(0, key);
+      assert.strictEqual(psbt.validateSignaturesOfInput(0, validator), true);
+      return psbt.finalizeAllInputs();
+    }
+
+    it('rejects a conflicting value when signing SegWit', () => {
+      const script = payments.p2wpkh({ pubkey: key.publicKey }).output!;
+      const parent = makeParent(script);
+      const conflictingWitness = { script, value: claimedValue };
+      const psbt = makePsbt(parent, {
+        nonWitnessUtxo: parent.toBuffer(),
+        witnessUtxo: conflictingWitness,
+      });
+
+      assert.throws(() => psbt.signInput(0, key), conflictError);
+    });
+
+    it('rejects a conflicting value when validating SegWit', () => {
+      const script = payments.p2wpkh({ pubkey: key.publicKey }).output!;
+      const parent = makeParent(script);
+      const conflictingWitness = { script, value: claimedValue };
+      const signed = makePsbt(parent, {
+        nonWitnessUtxo: parent.toBuffer(),
+      });
+      signed.signInput(0, key);
+      signed.updateInput(0, { witnessUtxo: conflictingWitness });
+      assert.throws(
+        () => signed.validateSignaturesOfInput(0, validator),
+        conflictError,
+      );
+    });
+
+    it('rejects a conflicting script after parsing', () => {
+      const script = payments.p2wpkh({ pubkey: key.publicKey }).output!;
+      const parent = makeParent(script);
+      const psbt = makePsbt(parent, {
+        nonWitnessUtxo: parent.toBuffer(),
+        witnessUtxo: {
+          script: payments.p2wpkh({ pubkey: otherKey.publicKey }).output!,
+          value,
+        },
+      });
+      const parsed = Psbt.fromBuffer(psbt.toBuffer());
+
+      assert.throws(() => parsed.getInputType(0), conflictError);
+    });
+
+    it('rejects a conflicting legacy prevout', () => {
+      const legacyScript = payments.p2pkh({ pubkey: key.publicKey }).output!;
+      const legacyParent = makeParent(legacyScript);
+      const legacy = makePsbt(legacyParent, {
+        nonWitnessUtxo: legacyParent.toBuffer(),
+        witnessUtxo: { script: legacyScript, value: claimedValue },
+      });
+      assert.throws(() => legacy.signInput(0, key), conflictError);
+    });
+
+    it('rejects a conflicting Taproot prevout', () => {
+      initEccLib(ecc);
+      const internalKey = bip32.fromSeed(Buffer.alloc(32, 4));
+      const internalPubkey = toXOnly(internalKey.publicKey);
+      const taprootScript = payments.p2tr({ internalPubkey }).output!;
+      const taprootParent = makeParent(taprootScript);
+      const taproot = makePsbt(taprootParent, {
+        nonWitnessUtxo: taprootParent.toBuffer(),
+        witnessUtxo: { script: taprootScript, value: claimedValue },
+        tapInternalKey: internalPubkey,
+      });
+      const tweakedKey = internalKey.tweak(
+        bitcoinCrypto.taggedHash('TapTweak', internalPubkey),
+      );
+      assert.throws(() => taproot.signInput(0, tweakedKey), conflictError);
+    });
+
+    it('validates the non-witness parent hash and output index for fees', () => {
+      const script = payments.p2wpkh({ pubkey: key.publicKey }).output!;
+      const parent = makeParent(script);
+      const wrongHash = new Psbt()
+        .addInput({
+          hash: Buffer.alloc(32, 5),
+          index: 0,
+          nonWitnessUtxo: parent.toBuffer(),
+          finalScriptWitness: Uint8Array.from([0]),
+        })
+        .addOutput({ script, value: outputValue });
+      assert.throws(
+        () => wrongHash.getFee(),
+        /Non-witness UTXO hash for input #0 doesn't match/,
+      );
+
+      const missingOutput = new Psbt()
+        .addInput({
+          hash: parent.getId(),
+          index: 1,
+          nonWitnessUtxo: parent.toBuffer(),
+          finalScriptWitness: Uint8Array.from([0]),
+        })
+        .addOutput({ script, value: outputValue });
+      assert.throws(
+        () => missingOutput.getFee(),
+        /Non-witness UTXO for input #0 has no output #1/,
+      );
+    });
+
+    it('rejects finalized inputs without UTXO amounts', () => {
+      const script = payments.p2wpkh({ pubkey: key.publicKey }).output!;
+      const psbt = new Psbt()
+        .addInput({
+          hash: Buffer.alloc(32, 6),
+          index: 0,
+          finalScriptWitness: Uint8Array.from([0]),
+        })
+        .addOutput({ script, value: 0n });
+
+      assert.throws(() => psbt.getFee(), /Need a Utxo input item for input #0/);
+      assert.throws(
+        () => psbt.extractTransaction(),
+        /Need a Utxo input item for input #0/,
+      );
+    });
+
+    it('preserves single and matching UTXOs with correct fee accounting', () => {
+      const script = payments.p2wpkh({ pubkey: key.publicKey }).output!;
+      const parent = makeParent(script);
+      const witnessUtxo = { script, value };
+      const inputVariants = [
+        { witnessUtxo },
+        { nonWitnessUtxo: parent.toBuffer() },
+        { nonWitnessUtxo: parent.toBuffer(), witnessUtxo },
+      ];
+
+      inputVariants.forEach(inputData => {
+        const psbt = signAndFinalize(makePsbt(parent, inputData));
+        const tx = psbt.extractTransaction(true);
+        const expectedFee = value - outputValue;
+        assert.strictEqual(psbt.getFee(), expectedFee);
+        assert.strictEqual(
+          psbt.getFeeRate(),
+          Math.floor(Number(expectedFee / BigInt(tx.virtualSize()))),
+        );
+      });
+
+      const guarded = signAndFinalize(
+        makePsbt(parent, {
+          nonWitnessUtxo: parent.toBuffer(),
+          witnessUtxo,
+        }),
+      );
+      guarded.setMaximumFeeRate(100);
+      assert.throws(
+        () => guarded.extractTransaction(),
+        /Warning: You are paying around/,
+      );
+    });
+
+    it('rejects a conflicting update after fees have been cached', () => {
+      const script = payments.p2wpkh({ pubkey: key.publicKey }).output!;
+      const parent = makeParent(script);
+      const psbt = signAndFinalize(
+        makePsbt(parent, { nonWitnessUtxo: parent.toBuffer() }),
+      );
+      assert.strictEqual(psbt.getFee(), value - outputValue);
+
+      psbt.updateInput(0, {
+        witnessUtxo: { script, value: claimedValue },
+      });
+      assert.throws(() => psbt.getFee(), conflictError);
+    });
+
+    it('rejects a conflicting combine after fees have been cached', () => {
+      const script = payments.p2wpkh({ pubkey: key.publicKey }).output!;
+      const parent = makeParent(script);
+      const psbt = signAndFinalize(
+        makePsbt(parent, { nonWitnessUtxo: parent.toBuffer() }),
+      );
+      assert.strictEqual(psbt.getFee(), value - outputValue);
+
+      const peer = makePsbt(parent, {
+        witnessUtxo: { script, value: claimedValue },
+      });
+      psbt.combine(peer);
+      assert.throws(() => psbt.getFee(), conflictError);
+    });
+
+    it('applies the maximum fee check to the resolved prevout', () => {
+      const script = payments.p2wpkh({ pubkey: key.publicKey }).output!;
+      const parent = makeParent(script);
+      const psbt = signAndFinalize(
+        makePsbt(parent, { nonWitnessUtxo: parent.toBuffer() }),
+      );
+      psbt.updateInput(0, {
+        witnessUtxo: { script, value: claimedValue },
+      });
+      psbt.setMaximumFeeRate(100);
+
+      assert.throws(() => psbt.extractTransaction(), conflictError);
+    });
+  });
+
+  describe('create 1-to-1 transaction', () => {
+    const alice = ECPair.fromWIF(
+      'L2uPYXe17xSTqbCjZvL2DsyXPCbXspvcu5mHLDYUgzdUbZGSKrSr',
+    );
+    const psbt = new Psbt();
+    psbt.addInput({
+      hash: '7d067b4a697a09d2c3cff7d4d9506c9955e93bff41bf82d439da7d030382bc3e',
+      index: 0,
+      nonWitnessUtxo: Buffer.from(
+        '0200000001f9f34e95b9d5c8abcd20fc5bd4a825d1517be62f0f775e5f36da944d9' +
+          '452e550000000006b483045022100c86e9a111afc90f64b4904bd609e9eaed80d48' +
+          'ca17c162b1aca0a788ac3526f002207bb79b60d4fc6526329bf18a77135dc566020' +
+          '9e761da46e1c2f1152ec013215801210211755115eabf846720f5cb18f248666fec' +
+          '631e5e1e66009ce3710ceea5b1ad13ffffffff01905f0100000000001976a9148bb' +
+          'c95d2709c71607c60ee3f097c1217482f518d88ac00000000',
+        'hex',
+      ),
+      sighashType: 1,
+    });
+    psbt.addOutput({
+      address: '1KRMKfeZcmosxALVYESdPNez1AP1mEtywp',
+      value: 80000n,
+    });
+    psbt.signInput(0, alice);
+    assert.throws(() => {
+      psbt.setVersion(3);
+    }, new RegExp('Can not modify transaction, signatures exist.'));
+    psbt.validateSignaturesOfInput(0, validator);
+    psbt.finalizeAllInputs();
+    assert.throws(() => {
+      psbt.setVersion(3);
+    }, new RegExp('Can not modify transaction, signatures exist.'));
+    assert.strictEqual(psbt.inputHasPubkey(0, alice.publicKey), true);
+    assert.strictEqual(psbt.outputHasPubkey(0, alice.publicKey), false);
+    assert.strictEqual(
+      psbt.extractTransaction().toHex(),
+      '02000000013ebc8203037dda39d482bf41ff3be955996c50d9d4f7cfc3d2097a694a7' +
+        'b067d000000006b483045022100931b6db94aed25d5486884d83fc37160f37f3368c0' +
+        'd7f48c757112abefec983802205fda64cff98c849577026eb2ce916a50ea70626a766' +
+        '9f8596dd89b720a26b4d501210365db9da3f8a260078a7e8f8b708a1161468fb2323f' +
+        'fda5ec16b261ec1056f455ffffffff0180380100000000001976a914ca0d36044e0dc' +
+        '08a22724efa6f6a07b0ec4c79aa88ac00000000',
+    );
   });
 
   describe('Method return types', () => {
@@ -1229,7 +1541,12 @@ describe(`Psbt`, () => {
       // Cache is rebuilt from internal transaction object when cleared
       psbt.data.inputs[index].nonWitnessUtxo = Buffer.from([1, 2, 3]);
       (psbt as any).__CACHE.__NON_WITNESS_UTXO_BUF_CACHE[index] = undefined;
-      assert.ok((psbt as any).data.inputs[index].nonWitnessUtxo.equals(value));
+      assert.ok(
+        tools.compare(
+          (psbt as any).data.inputs[index].nonWitnessUtxo,
+          value!,
+        ) === 0,
+      );
     });
   });
 
@@ -1265,7 +1582,7 @@ describe(`Psbt`, () => {
       const input = psbt.txInputs[0];
       const internalInput = (psbt as any).__CACHE.__TX.ins[0];
 
-      assert.ok(input.hash.equals(internalInput.hash));
+      assert.ok(tools.compare(input.hash, internalInput.hash) === 0);
       assert.strictEqual(input.index, internalInput.index);
       assert.strictEqual(input.sequence, internalInput.sequence);
 
@@ -1273,15 +1590,15 @@ describe(`Psbt`, () => {
       input.index = 123;
       input.sequence = 123;
 
-      assert.ok(!input.hash.equals(internalInput.hash));
+      assert.ok(tools.compare(input.hash, internalInput.hash) !== 0);
       assert.notEqual(input.index, internalInput.index);
       assert.notEqual(input.sequence, internalInput.sequence);
     });
 
     it('.txOutputs is exposed as a readonly clone', () => {
       const psbt = new Psbt();
-      const address = 'Fq5U6KCTJSL8yCNT6by76nsEuc5Yxpkh2C';
-      const value = 100000;
+      const address = '1LukeQU5jwebXbMLDVydeH4vFSobRV9rkj';
+      const value = 100000n;
       psbt.addOutput({ address, value });
 
       const output = psbt.txOutputs[0];
@@ -1289,13 +1606,13 @@ describe(`Psbt`, () => {
 
       assert.strictEqual(output.address, address);
 
-      assert.ok(output.script.equals(internalInput.script));
+      assert.ok(tools.compare(output.script, internalInput.script) === 0);
       assert.strictEqual(output.value, internalInput.value);
 
       output.script[0] = 123;
-      output.value = 123;
+      output.value = 123n;
 
-      assert.ok(!output.script.equals(internalInput.script));
+      assert.ok(tools.compare(output.script, internalInput.script) !== 0);
       assert.notEqual(output.value, internalInput.value);
     });
   });

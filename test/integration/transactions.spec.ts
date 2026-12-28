@@ -1,28 +1,31 @@
 import * as assert from 'assert';
-import BIP32Factory from 'bip32grs';
+import BIP32Factory from 'bip32';
 import * as ecc from 'tiny-secp256k1';
-import ECPairFactory from 'ecpairgrs';
+import ECPairFactory from 'ecpair';
 import { describe, it } from 'mocha';
-import * as bitcoin from '../..';
-import { regtestUtils } from './_regtest';
+import * as bitcoin from 'bitcoinjs-lib';
+import { regtestUtils } from './_regtest.js';
+import * as tools from 'uint8array-tools';
+import { randomBytes } from 'crypto';
 
 const ECPair = ECPairFactory(ecc);
-const rng = require('randombytes');
+// const rng = require('randombytes');
+const rng = (size: number) => randomBytes(size);
 const regtest = regtestUtils.network;
 const bip32 = BIP32Factory(ecc);
 
 const validator = (
-  pubkey: Buffer,
-  msghash: Buffer,
-  signature: Buffer,
+  pubkey: Uint8Array,
+  msghash: Uint8Array,
+  signature: Uint8Array,
 ): boolean => ECPair.fromPublicKey(pubkey).verify(msghash, signature);
 
 // See bottom of file for some helper functions used to make the payment objects needed.
 
-describe('groestlcoinjs-lib (transactions with psbt)', () => {
-  it.skip('can create a 1-to-1 Transaction', () => {
+describe('bitcoinjs-lib (transactions with psbt)', () => {
+  it('can create a 1-to-1 Transaction', () => {
     const alice = ECPair.fromWIF(
-      'L2uPYXe17xSTqbCjZvL2DsyXPCbXspvcu5mHLDYUgzdUbZJSAtva',
+      'L2uPYXe17xSTqbCjZvL2DsyXPCbXspvcu5mHLDYUgzdUbZGSKrSr',
     );
     const psbt = new bitcoin.Psbt();
     psbt.setVersion(2); // These are defaults. This line is not needed.
@@ -66,8 +69,8 @@ describe('groestlcoinjs-lib (transactions with psbt)', () => {
       //   witnessScript. A Buffer of the witnessScript for P2WSH
     });
     psbt.addOutput({
-      address: 'Fob4maNwBGVRPmMcRLS6qtTJfKeySAMsWq',
-      value: 80000,
+      address: '1KRMKfeZcmosxALVYESdPNez1AP1mEtywp',
+      value: 80000n,
     });
     psbt.signInput(0, alice);
     psbt.validateSignaturesOfInput(0, validator);
@@ -83,7 +86,7 @@ describe('groestlcoinjs-lib (transactions with psbt)', () => {
     );
   });
 
-  it.skip('can create (and broadcast via 3PBP) a typical Transaction', async () => {
+  it('can create (and broadcast via 3PBP) a typical Transaction', async () => {
     // these are { payment: Payment; keys: ECPair[] }
     const alice1 = createPayment('p2pkh');
     const alice2 = createPayment('p2pkh');
@@ -116,17 +119,17 @@ describe('groestlcoinjs-lib (transactions with psbt)', () => {
       .addInput(inputData1) // alice1 unspent
       .addInput(inputData2) // alice2 unspent
       .addOutput({
-        address: 'mwCwTceJvYV27KXBc3NJZys6Cjsgp8dQ1r',
-        value: 8e4,
+        address: 'mwCwTceJvYV27KXBc3NJZys6CjsgsoeHmf',
+        value: BigInt(8e4),
       }) // the actual "spend"
       .addOutput({
         address: alice2.payment.address, // OR script, which is a Buffer.
-        value: 1e4,
+        value: BigInt(1e4),
       }); // Alice's change
     // (in)(5e4 + 7e4) - (out)(8e4 + 1e4) = (fee)3e4 = 30000, this is the miner fee
 
     // Let's show a new feature with PSBT.
-    // We can have multiple signers sign in parrallel and combine them.
+    // We can have multiple signers sign in parallel and combine them.
     // (this is not necessary, but a nice feature)
 
     // encode to send out to the signers
@@ -170,7 +173,7 @@ describe('groestlcoinjs-lib (transactions with psbt)', () => {
     // to build and broadcast to the actual Bitcoin network, see https://github.com/bitcoinjs/bitcoinjs-lib/issues/839
   });
 
-  it.skip('can create (and broadcast via 3PBP) a Transaction with an OP_RETURN output', async () => {
+  it('can create (and broadcast via 3PBP) a Transaction with an OP_RETURN output', async () => {
     const alice1 = createPayment('p2pkh');
     const inputData1 = await getInputData(
       2e5,
@@ -179,18 +182,18 @@ describe('groestlcoinjs-lib (transactions with psbt)', () => {
       'noredeem',
     );
 
-    const data = Buffer.from('groestlcoinjs-lib', 'utf8');
+    const data = Buffer.from('bitcoinjs-lib', 'utf8');
     const embed = bitcoin.payments.embed({ data: [data] });
 
     const psbt = new bitcoin.Psbt({ network: regtest })
       .addInput(inputData1)
       .addOutput({
         script: embed.output!,
-        value: 1000,
+        value: 1000n,
       })
       .addOutput({
         address: regtestUtils.RANDOM_ADDRESS,
-        value: 1e5,
+        value: BigInt(1e5),
       })
       .signInput(0, alice1.keys[0]);
 
@@ -201,7 +204,7 @@ describe('groestlcoinjs-lib (transactions with psbt)', () => {
     await regtestUtils.broadcast(psbt.extractTransaction().toHex());
   });
 
-  it.skip('can create (and broadcast via 3PBP) a Transaction, w/ a P2SH(P2MS(2 of 4)) (multisig) input', async () => {
+  it('can create (and broadcast via 3PBP) a Transaction, w/ a P2SH(P2MS(2 of 4)) (multisig) input', async () => {
     const multisig = createPayment('p2sh-p2ms(2 of 4)');
     const inputData1 = await getInputData(2e4, multisig.payment, false, 'p2sh');
     {
@@ -221,7 +224,7 @@ describe('groestlcoinjs-lib (transactions with psbt)', () => {
       .addInput(inputData1)
       .addOutput({
         address: regtestUtils.RANDOM_ADDRESS,
-        value: 1e4,
+        value: BigInt(1e4),
       })
       .signInput(0, multisig.keys[0])
       .signInput(0, multisig.keys[2]);
@@ -249,7 +252,7 @@ describe('groestlcoinjs-lib (transactions with psbt)', () => {
     });
   });
 
-  it.skip('can create (and broadcast via 3PBP) a Transaction, w/ a P2SH(P2WPKH) input', async () => {
+  it('can create (and broadcast via 3PBP) a Transaction, w/ a P2SH(P2WPKH) input', async () => {
     const p2sh = createPayment('p2sh-p2wpkh');
     const inputData = await getInputData(5e4, p2sh.payment, true, 'p2sh');
     const inputData2 = await getInputData(5e4, p2sh.payment, true, 'p2sh');
@@ -268,11 +271,11 @@ describe('groestlcoinjs-lib (transactions with psbt)', () => {
     const keyPair = p2sh.keys[0];
     const outputData = {
       script: p2sh.payment.output, // sending to myself for fun
-      value: 2e4,
+      value: BigInt(2e4),
     };
     const outputData2 = {
       script: p2sh.payment.output, // sending to myself for fun
-      value: 7e4,
+      value: BigInt(7e4),
     };
 
     const tx = new bitcoin.Psbt()
@@ -293,7 +296,7 @@ describe('groestlcoinjs-lib (transactions with psbt)', () => {
     });
   });
 
-  it.skip('can create (and broadcast via 3PBP) a Transaction, w/ a P2SH(P2WPKH) input with nonWitnessUtxo', async () => {
+  it('can create (and broadcast via 3PBP) a Transaction, w/ a P2SH(P2WPKH) input with nonWitnessUtxo', async () => {
     // For learning purposes, ignore this test.
     // REPEATING ABOVE BUT WITH nonWitnessUtxo by passing false to getInputData
     const p2sh = createPayment('p2sh-p2wpkh');
@@ -302,11 +305,11 @@ describe('groestlcoinjs-lib (transactions with psbt)', () => {
     const keyPair = p2sh.keys[0];
     const outputData = {
       script: p2sh.payment.output,
-      value: 2e4,
+      value: BigInt(2e4),
     };
     const outputData2 = {
       script: p2sh.payment.output,
-      value: 7e4,
+      value: BigInt(7e4),
     };
     const tx = new bitcoin.Psbt()
       .addInputs([inputData, inputData2])
@@ -323,7 +326,7 @@ describe('groestlcoinjs-lib (transactions with psbt)', () => {
     });
   });
 
-  it.skip('can create (and broadcast via 3PBP) a Transaction, w/ a P2WPKH input', async () => {
+  it('can create (and broadcast via 3PBP) a Transaction, w/ a P2WPKH input', async () => {
     // the only thing that changes is you don't give a redeemscript for input data
 
     const p2wpkh = createPayment('p2wpkh');
@@ -337,7 +340,7 @@ describe('groestlcoinjs-lib (transactions with psbt)', () => {
       .addInput(inputData)
       .addOutput({
         address: regtestUtils.RANDOM_ADDRESS,
-        value: 2e4,
+        value: BigInt(2e4),
       })
       .signInput(0, p2wpkh.keys[0]);
 
@@ -357,7 +360,7 @@ describe('groestlcoinjs-lib (transactions with psbt)', () => {
     });
   });
 
-  it.skip('can create (and broadcast via 3PBP) a Transaction, w/ a P2WPKH input with nonWitnessUtxo', async () => {
+  it('can create (and broadcast via 3PBP) a Transaction, w/ a P2WPKH input with nonWitnessUtxo', async () => {
     // For learning purposes, ignore this test.
     // REPEATING ABOVE BUT WITH nonWitnessUtxo by passing false to getInputData
     const p2wpkh = createPayment('p2wpkh');
@@ -371,7 +374,7 @@ describe('groestlcoinjs-lib (transactions with psbt)', () => {
       .addInput(inputData)
       .addOutput({
         address: regtestUtils.RANDOM_ADDRESS,
-        value: 2e4,
+        value: BigInt(2e4),
       })
       .signInput(0, p2wpkh.keys[0]);
     psbt.finalizeAllInputs();
@@ -385,7 +388,7 @@ describe('groestlcoinjs-lib (transactions with psbt)', () => {
     });
   });
 
-  it.skip('can create (and broadcast via 3PBP) a Transaction, w/ a P2WSH(P2PK) input', async () => {
+  it('can create (and broadcast via 3PBP) a Transaction, w/ a P2WSH(P2PK) input', async () => {
     const p2wsh = createPayment('p2wsh-p2pk');
     const inputData = await getInputData(5e4, p2wsh.payment, true, 'p2wsh');
     {
@@ -405,7 +408,7 @@ describe('groestlcoinjs-lib (transactions with psbt)', () => {
       .addInput(inputData)
       .addOutput({
         address: regtestUtils.RANDOM_ADDRESS,
-        value: 2e4,
+        value: BigInt(2e4),
       })
       .signInput(0, p2wsh.keys[0]);
 
@@ -425,7 +428,7 @@ describe('groestlcoinjs-lib (transactions with psbt)', () => {
     });
   });
 
-  it.skip('can create (and broadcast via 3PBP) a Transaction, w/ a P2WSH(P2PK) input with nonWitnessUtxo', async () => {
+  it('can create (and broadcast via 3PBP) a Transaction, w/ a P2WSH(P2PK) input with nonWitnessUtxo', async () => {
     // For learning purposes, ignore this test.
     // REPEATING ABOVE BUT WITH nonWitnessUtxo by passing false to getInputData
     const p2wsh = createPayment('p2wsh-p2pk');
@@ -434,7 +437,7 @@ describe('groestlcoinjs-lib (transactions with psbt)', () => {
       .addInput(inputData)
       .addOutput({
         address: regtestUtils.RANDOM_ADDRESS,
-        value: 2e4,
+        value: BigInt(2e4),
       })
       .signInput(0, p2wsh.keys[0]);
     psbt.finalizeAllInputs();
@@ -448,7 +451,69 @@ describe('groestlcoinjs-lib (transactions with psbt)', () => {
     });
   });
 
-  it.skip(
+  it(
+    'can create (and broadcast via 3PBP) a Transaction, w/ a ' +
+      'P2WSH(P2MS(20 of 20)) input',
+    async () => {
+      const keys = [];
+      for (let i = 0; i < 20; i++) {
+        keys.push(ECPair.makeRandom({ network: regtest, rng }));
+      }
+
+      const multisig = createPayment('p2wsh-p2ms(20 of 20)', keys);
+
+      const inputData = await getInputData(
+        5e5,
+        multisig.payment,
+        true,
+        'p2wsh',
+      );
+      {
+        const { hash, index, witnessUtxo, witnessScript } = inputData;
+        assert.deepStrictEqual(
+          { hash, index, witnessUtxo, witnessScript },
+          inputData,
+        );
+      }
+
+      const psbt = new bitcoin.Psbt({ network: regtest })
+        .addInput(inputData)
+        .addOutput({
+          address: regtestUtils.RANDOM_ADDRESS,
+          value: BigInt(3e5),
+        });
+
+      for (let i = 0; i < 20; i++) {
+        psbt.signInput(0, multisig.keys[i]);
+      }
+
+      for (let i = 0; i < 20; i++) {
+        assert.strictEqual(
+          psbt.validateSignaturesOfInput(
+            0,
+            validator,
+            multisig.keys[i].publicKey,
+          ),
+          true,
+        );
+      }
+
+      psbt.finalizeAllInputs();
+
+      const tx = psbt.extractTransaction();
+
+      await regtestUtils.broadcast(tx.toHex());
+
+      await regtestUtils.verify({
+        txId: tx.getId(),
+        address: regtestUtils.RANDOM_ADDRESS,
+        vout: 0,
+        value: 3e5,
+      });
+    },
+  );
+
+  it(
     'can create (and broadcast via 3PBP) a Transaction, w/ a ' +
       'P2SH(P2WSH(P2MS(3 of 4))) (SegWit multisig) input',
     async () => {
@@ -472,7 +537,7 @@ describe('groestlcoinjs-lib (transactions with psbt)', () => {
         .addInput(inputData)
         .addOutput({
           address: regtestUtils.RANDOM_ADDRESS,
-          value: 2e4,
+          value: BigInt(2e4),
         })
         .signInput(0, p2sh.keys[0])
         .signInput(0, p2sh.keys[2])
@@ -502,7 +567,7 @@ describe('groestlcoinjs-lib (transactions with psbt)', () => {
     },
   );
 
-  it.skip(
+  it(
     'can create (and broadcast via 3PBP) a Transaction, w/ a ' +
       'P2SH(P2WSH(P2MS(3 of 4))) (SegWit multisig) input with nonWitnessUtxo',
     async () => {
@@ -519,7 +584,7 @@ describe('groestlcoinjs-lib (transactions with psbt)', () => {
         .addInput(inputData)
         .addOutput({
           address: regtestUtils.RANDOM_ADDRESS,
-          value: 2e4,
+          value: BigInt(2e4),
         })
         .signInput(0, p2sh.keys[0])
         .signInput(0, p2sh.keys[2])
@@ -536,11 +601,11 @@ describe('groestlcoinjs-lib (transactions with psbt)', () => {
     },
   );
 
-  it.skip(
+  it(
     'can create (and broadcast via 3PBP) a Transaction, w/ a ' +
       'P2SH(P2MS(2 of 2)) input with nonWitnessUtxo',
     async () => {
-      const myKey = ECPair.makeRandom({ network: regtest });
+      const myKey = ECPair.makeRandom({ network: regtest, rng });
       const myKeys = [
         myKey,
         ECPair.fromPrivateKey(myKey.privateKey!, { network: regtest }),
@@ -551,7 +616,7 @@ describe('groestlcoinjs-lib (transactions with psbt)', () => {
         .addInput(inputData)
         .addOutput({
           address: regtestUtils.RANDOM_ADDRESS,
-          value: 2e4,
+          value: BigInt(2e4),
         })
         .signInput(0, p2sh.keys[0]);
       psbt.finalizeAllInputs();
@@ -566,7 +631,7 @@ describe('groestlcoinjs-lib (transactions with psbt)', () => {
     },
   );
 
-  it.skip('can create (and broadcast via 3PBP) a Transaction, w/ a P2WPKH input using HD', async () => {
+  it('can create (and broadcast via 3PBP) a Transaction, w/ a P2WPKH input using HD', async () => {
     const hdRoot = bip32.fromSeed(rng(64));
     const masterFingerprint = hdRoot.fingerprint;
     const path = "m/84'/0'/0'/0/0";
@@ -605,7 +670,7 @@ describe('groestlcoinjs-lib (transactions with psbt)', () => {
       // .updateInput(0, updateData) // if you didn't merge the bip32Derivation with inputData
       .addOutput({
         address: regtestUtils.RANDOM_ADDRESS,
-        value: 2e4,
+        value: BigInt(2e4),
       })
       .signInputHD(0, hdRoot); // must sign with root!!!
 
@@ -644,18 +709,20 @@ function createPayment(_type: string, myKeys?: any[], network?: any): any {
       throw new Error('Need n keys for multisig');
     }
     while (!myKeys && n > 1) {
-      keys.push(ECPair.makeRandom({ network }));
+      keys.push(ECPair.makeRandom({ network, rng }));
       n--;
     }
   }
-  if (!myKeys) keys.push(ECPair.makeRandom({ network }));
+  if (!myKeys) keys.push(ECPair.makeRandom({ network, rng }));
 
   let payment: any;
   splitType.forEach(type => {
     if (type.slice(0, 4) === 'p2ms') {
       payment = bitcoin.payments.p2ms({
         m,
-        pubkeys: keys.map(key => key.publicKey).sort((a, b) => a.compare(b)),
+        pubkeys: keys
+          .map(key => key.publicKey)
+          .sort((a, b) => tools.compare(a, b)),
         network,
       });
     } else if (['p2sh', 'p2wsh'].indexOf(type) > -1) {
@@ -679,7 +746,8 @@ function createPayment(_type: string, myKeys?: any[], network?: any): any {
 
 function getWitnessUtxo(out: any): any {
   delete out.address;
-  out.script = Buffer.from(out.script, 'hex');
+  out.script = tools.fromHex(out.script);
+  out.value = BigInt(out.value);
   return out;
 }
 
@@ -689,7 +757,10 @@ async function getInputData(
   isSegwit: boolean,
   redeemType: string,
 ): Promise<any> {
-  const unspent = await regtestUtils.faucetComplex(payment.output, amount);
+  const unspent = await regtestUtils.faucetComplex(
+    Buffer.from(payment.output),
+    amount,
+  );
   const utx = await regtestUtils.fetch(unspent.txId);
   // for non segwit inputs, you must pass the full transaction buffer
   const nonWitnessUtxo = Buffer.from(utx.txHex, 'hex');

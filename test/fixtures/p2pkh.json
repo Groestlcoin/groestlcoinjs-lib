@@ -3,7 +3,7 @@
     {
       "description": "output from address",
       "arguments": {
-        "address": "FXDvYbHLgiYxXN5AtCBGEBxmZWTnwDeviG"
+        "address": "134D6gYy8DsR5m4416BnmgASuMBqKvogQh"
       },
       "options": {},
       "expected": {
@@ -22,7 +22,7 @@
       },
       "expected": {
         "name": "p2pkh",
-        "address": "FXDvYbHLgiYxXN5AtCBGEBxmZWTnwDeviG",
+        "address": "134D6gYy8DsR5m4416BnmgASuMBqKvogQh",
         "output": "OP_DUP OP_HASH160 168b992bcfc44050310b3a94bd0771136d0b28d1 OP_EQUALVERIFY OP_CHECKSIG",
         "signature": null,
         "input": null,
@@ -36,7 +36,7 @@
       },
       "expected": {
         "name": "p2pkh",
-        "address": "FXDvYbHLgiYxXN5AtCBGEBxmZWTnwDeviG",
+        "address": "134D6gYy8DsR5m4416BnmgASuMBqKvogQh",
         "hash": "168b992bcfc44050310b3a94bd0771136d0b28d1",
         "signature": null,
         "input": null,
@@ -50,7 +50,7 @@
       },
       "expected": {
         "name": "p2pkh",
-        "address": "FXDvYbHLgiYxXN5AtCBGEBxmZWTnwDeviG",
+        "address": "134D6gYy8DsR5m4416BnmgASuMBqKvogQh",
         "hash": "168b992bcfc44050310b3a94bd0771136d0b28d1",
         "output": "OP_DUP OP_HASH160 168b992bcfc44050310b3a94bd0771136d0b28d1 OP_EQUALVERIFY OP_CHECKSIG",
         "signature": null,
@@ -66,7 +66,7 @@
       },
       "expected": {
         "name": "p2pkh",
-        "address": "FXDvYbHLgiYxXN5AtCBGEBxmZWTnwDeviG",
+        "address": "134D6gYy8DsR5m4416BnmgASuMBqKvogQh",
         "hash": "168b992bcfc44050310b3a94bd0771136d0b28d1",
         "output": "OP_DUP OP_HASH160 168b992bcfc44050310b3a94bd0771136d0b28d1 OP_EQUALVERIFY OP_CHECKSIG",
         "input": "300602010002010001 030000000000000000000000000000000000000000000000000000000000000001",
@@ -80,7 +80,7 @@
       },
       "expected": {
         "name": "p2pkh",
-        "address": "FXDvYbHLgiYxXN5AtCBGEBxmZWTnwDeviG",
+        "address": "134D6gYy8DsR5m4416BnmgASuMBqKvogQh",
         "hash": "168b992bcfc44050310b3a94bd0771136d0b28d1",
         "output": "OP_DUP OP_HASH160 168b992bcfc44050310b3a94bd0771136d0b28d1 OP_EQUALVERIFY OP_CHECKSIG",
         "pubkey": "030000000000000000000000000000000000000000000000000000000000000001",
@@ -124,7 +124,7 @@
     },
     {
       "description": "Non-minimally encoded (non BIP62 compliant)",
-      "exception": "Expected property \"output\" of type Buffer\\(Length: 25\\), got Buffer\\(Length: 26\\)",
+      "exception": "ValiError: Invalid length: Expected 25 but received 26",
       "arguments": {
         "outputHex": "76a94c14aa4d7985c57e011a8b3dd8e0e5a73aaef41629c588ac"
       }
@@ -132,7 +132,19 @@
     {
       "exception": "Invalid version or Network mismatch",
       "arguments": {
-        "address": "3LRW7jeCvQCRdPF8S3yUCfRAx4eqS1HUYL"
+        "address": "3LRW7jeCvQCRdPF8S3yUCfRAx4eqXFmdcr"
+      }
+    },
+    {
+      "exception": "Invalid address",
+      "arguments": {
+        "address": "111111111111111111117K4nzc"
+      }
+    },
+    {
+      "exception": "Invalid address",
+      "arguments": {
+        "address": "111111111111111111111111133izVn"
       }
     },
     {
@@ -173,7 +185,7 @@
       "description": "address.hash != H",
       "exception": "Hash mismatch",
       "arguments": {
-        "address": "FXDvYbHLgiYxXN5AtCBGEBxmZWTnwDeviG",
+        "address": "134D6gYy8DsR5m4416BnmgASuMBqKvogQh",
         "hash": "ffffffffffffffffffffffffffffffffffffffff"
       }
     },
@@ -181,7 +193,7 @@
       "description": "address.hash != output.hash",
       "exception": "Hash mismatch",
       "arguments": {
-        "address": "FXDvYbHLgiYxXN5AtCBGEBxmZWTnwDeviG",
+        "address": "134D6gYy8DsR5m4416BnmgASuMBqKvogQh",
         "output": "OP_DUP OP_HASH160 ffffffffffffffffffffffffffffffffffffffff OP_EQUALVERIFY OP_CHECKSIG"
       }
     },
@@ -222,7 +234,7 @@
     "details": [
       {
         "description": "p2pkh",
-        "address": "FXDvYbHLgiYxXN5AtCBGEBxmZWTnwDeviG",
+        "address": "134D6gYy8DsR5m4416BnmgASuMBqKvogQh",
         "hash": "168b992bcfc44050310b3a94bd0771136d0b28d1",
         "output": "OP_DUP OP_HASH160 168b992bcfc44050310b3a94bd0771136d0b28d1 OP_EQUALVERIFY OP_CHECKSIG",
         "pubkey": "030000000000000000000000000000000000000000000000000000000000000001",
