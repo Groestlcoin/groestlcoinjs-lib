@@ -141,8 +141,8 @@ for (const useOldSignArgs of [false, true]) {
       ),
     );
     const scripts = [
-      '1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH',
-      '1cMh228HTCiwS8ZsaakH8A8wze1JR5ZsP',
+      'Ffqz14cyvZYJavD76t6oHNDJnGiWcZMVxR',
+      'FVn58vkVqwtGP39gkgaDjdxTc9uxrAQD5H',
     ].map(x => {
       return baddress.toOutputScript(x);
     });
@@ -341,8 +341,8 @@ for (const useOldSignArgs of [false, true]) {
 
       it('throws if address is of the wrong network', () => {
         assert.throws(() => {
-          txb.addOutput('2NGHjvjw83pcVFgMcA7QvSMh2c246rxLVz9', 1000);
-        }, /2NGHjvjw83pcVFgMcA7QvSMh2c246rxLVz9 has no matching Script/);
+          txb.addOutput('2NGHjvjw83pcVFgMcA7QvSMh2c246p2wR2c', 1000);
+        }, /2NGHjvjw83pcVFgMcA7QvSMh2c246p2wR2c has no matching Script/);
       });
 
       it('add second output after signed first input with SIGHASH_NONE', () => {
@@ -444,7 +444,7 @@ for (const useOldSignArgs of [false, true]) {
           'ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff',
           1,
         );
-        txb.addOutput('1111111111111111111114oLvT2', 100000);
+        txb.addOutput('FVAiSujNZVgYSc27t6zUTWoKfAGxer42D4', 100000);
         txb.sign({
           prevOutScriptType: 'p2pkh',
           vin: 0,
@@ -468,7 +468,7 @@ for (const useOldSignArgs of [false, true]) {
           'ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff',
           1,
         );
-        txb.addOutput('1111111111111111111114oLvT2', 100000);
+        txb.addOutput('FVAiSujNZVgYSc27t6zUTWoKfAGxer42D4', 100000);
         txb.sign({
           prevOutScriptType: 'p2pkh',
           vin: 0,
@@ -478,9 +478,9 @@ for (const useOldSignArgs of [false, true]) {
         assert.strictEqual(
           txb.build().toHex(),
           '0100000001ffffffffffffffffffffffffffffffffffffffffffffffffffffffff' +
-            'ffffffff010000006b483045022100b872677f35c9c14ad9c41d83649fb049250f' +
-            '32574e0b2547d67e209ed14ff05d022059b36ad058be54e887a1a311d5c393cb49' +
-            '41f6b93a0b090845ec67094de8972b01210279be667ef9dcbbac55a06295ce870b' +
+            'ffffffff010000006b483045022100c5a7198c9dc22c4dbdf849de74d8697d48b5' +
+            '4284263649b281c43c941cbb2dcb022065f47dd7193dc689e1d28da58861fedb7d' +
+            '0e79a6746e4a443f71d1b880eed5ce01210279be667ef9dcbbac55a06295ce870b' +
             '07029bfcdb2dce28d959f2815b16f81798ffffffff01a0860100000000001976a9' +
             '14000000000000000000000000000000000000000088ac00000000',
         );
@@ -491,7 +491,7 @@ for (const useOldSignArgs of [false, true]) {
           'ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff',
           1,
         );
-        txb.addOutput('1111111111111111111114oLvT2', 100000);
+        txb.addOutput('FVAiSujNZVgYSc27t6zUTWoKfAGxer42D4', 100000);
         txb.setLowR();
         txb.sign({
           prevOutScriptType: 'p2pkh',
@@ -502,9 +502,9 @@ for (const useOldSignArgs of [false, true]) {
         assert.strictEqual(
           txb.build().toHex(),
           '0100000001ffffffffffffffffffffffffffffffffffffffffffffffffffffffff' +
-            'ffffffff010000006a473044022012a601efa8756ebe83e9ac7a7db061c3147e3b' +
-            '49d8be67685799fe51a4c8c62f02204d568d301d5ce14af390d566d4fd50e7b8ee' +
-            '48e71ec67786c029e721194dae3601210279be667ef9dcbbac55a06295ce870b07' +
+            'ffffffff010000006a47304402202ad0dcef25c290eb928051b573f52e556c9461' +
+            'f655eca7992f605ce012c0f63d02202032a146d3811ad71e0d840b04610bf29e3e' +
+            '61f0f05fe76cd397589466bc483a01210279be667ef9dcbbac55a06295ce870b07' +
             '029bfcdb2dce28d959f2815b16f81798ffffffff01a0860100000000001976a914' +
             '000000000000000000000000000000000000000088ac00000000',
         );
@@ -517,7 +517,7 @@ for (const useOldSignArgs of [false, true]) {
           'ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff',
           1,
         );
-        txb.addOutput('1111111111111111111114oLvT2', 100000);
+        txb.addOutput('FVAiSujNZVgYSc27t6zUTWoKfAGxer42D4', 100000);
         assert.throws(() => {
           (txb as any).sign();
         }, /TransactionBuilder sign first arg must be TxbSignArg or number/);
@@ -686,7 +686,7 @@ for (const useOldSignArgs of [false, true]) {
           'c3d11bc845ca4a12acd99cbea37de6b9f6d86edebba8cb022022dedc2aa0a255f7' +
           '4d04c0b76ece2d7c691f9dd11a64a8ac49f62a99c3a05f9d01232103596d345102' +
           '5c19dbbdeb932d6bf8bfb4ad499b95b6f88db8899efac102e5fc71ac00000000';
-        const randomAddress = '1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH';
+        const randomAddress = 'Ffqz14cyvZYJavD76t6oHNDJnGiWcZMVxR';
 
         const randomTx = Transaction.fromHex(randomTxData);
         const txb = new TransactionBuilder();
@@ -707,7 +707,7 @@ for (const useOldSignArgs of [false, true]) {
 
         const txb = new TransactionBuilder(NETWORKS.testnet);
         txb.addInput(inpTx, 0);
-        txb.addOutput('2NAkqp5xffoomp5RLBcakuGpZ12GU4twdz4', 1e8); // arbitrary output
+        txb.addOutput('2NAkqp5xffoomp5RLBcakuGpZ12GTyS1PPy', 1e8); // arbitrary output
 
         txb.buildIncomplete();
       });
@@ -723,7 +723,7 @@ for (const useOldSignArgs of [false, true]) {
 
         const txb = new TransactionBuilder(NETWORKS.testnet);
         txb.addInput(inpTx, 0);
-        txb.addOutput('2NAkqp5xffoomp5RLBcakuGpZ12GU4twdz4', 1e8); // arbitrary output
+        txb.addOutput('2NAkqp5xffoomp5RLBcakuGpZ12GTyS1PPy', 1e8); // arbitrary output
 
         txb.buildIncomplete();
       });
@@ -740,7 +740,7 @@ for (const useOldSignArgs of [false, true]) {
 
         const txb = new TransactionBuilder(NETWORKS.testnet);
         txb.addInput(inpTx, 0);
-        txb.addOutput('2NAkqp5xffoomp5RLBcakuGpZ12GU4twdz4', 1e8); // arbitrary output
+        txb.addOutput('2NAkqp5xffoomp5RLBcakuGpZ12GTyS1PPy', 1e8); // arbitrary output
 
         txb.buildIncomplete();
       });
@@ -829,7 +829,7 @@ for (const useOldSignArgs of [false, true]) {
 
       it('should classify witness inputs with witness = true during multisigning', () => {
         const innerKeyPair = ECPair.fromWIF(
-          'cRAwuVuVSBZMPu7hdrYvMCZ8eevzmkExjFbaBLhqnDdrezxN3nTS',
+          'cRAwuVuVSBZMPu7hdrYvMCZ8eevzmkExjFbaBLhqnDdrezvPWABT',
           network,
         );
         const witnessScript = Buffer.from(
@@ -870,7 +870,7 @@ for (const useOldSignArgs of [false, true]) {
         // Only input is segwit, so txid should be accurate with the final tx
         assert.strictEqual(
           tx.getId(),
-          'f15d0a65b21b4471405b21a099f8b18e1ae4d46d55efbd0f4766cf11ad6cb821',
+          'e2c6ba72efb5bf7bd686202d139027bdb24fd1dfbdcb0700c7662ab496f84ea7',
         );
 
         const txHex = tx.toHex();
@@ -880,9 +880,9 @@ for (const useOldSignArgs of [false, true]) {
       it('should handle badly pre-filled OP_0s', () => {
         // OP_0 is used where a signature is missing
         const redeemScripSig = bscript.fromASM(
-          'OP_0 OP_0 3045022100daf0f4f3339d9fbab42b098045c1e4958ee3b308f4ae17' +
-            'be80b63808558d0adb02202f07e3d1f79dc8da285ae0d7f68083d769c11f5621eb' +
-            'd9691d6b48c0d4283d7d01 52410479be667ef9dcbbac55a06295ce870b07029bf' +
+          'OP_0 OP_0 3045022100a0a016b341ccd897022ccf9a013ab0a5cbb6058496095f' +
+            'eae43603fc5bc0b5a0022053ce8f1ecf858a8391a2a6f216639c4b53e310e2601' +
+            'd617b25f329fde92dabba01 52410479be667ef9dcbbac55a06295ce870b07029bf' +
             'cdb2dce28d959f2815b16f81798483ada7726a3c4655da4fbfc0e1108a8fd17b44' +
             '8a68554199c47d08ffb10d4b84104c6047f9441ed7d6d3045406e95c07cd85c778' +
             'e4b8cef3ca7abac09b95c709ee51ae168fea63dc339a3c58419466ceaeef7f6326' +
@@ -922,7 +922,7 @@ for (const useOldSignArgs of [false, true]) {
         const txb = TransactionBuilder.fromTransaction(tx, NETWORKS.testnet);
 
         const keyPair2 = ECPair.fromWIF(
-          '91avARGdfge8E4tZfYLoxeJ5sGBdNJQH4kvjJoQFacbgx3cTMqe',
+          '91avARGdfge8E4tZfYLoxeJ5sGBdNJQH4kvjJoQFacbgwz7ZGy9',
           network,
         );
         txb.sign({
@@ -935,21 +935,21 @@ for (const useOldSignArgs of [false, true]) {
         const tx2 = txb.build();
         assert.strictEqual(
           tx2.getId(),
-          'eab59618a564e361adef6d918bd792903c3d41bcf1220137364fb847880467f9',
+          'f065b87813c4f3d6f9d78cf22aaa3f69935a6ca118ea374aeeaa4409cf073134',
         );
         assert.strictEqual(
           bscript.toASM(tx2.ins[0].script),
-          'OP_0 3045022100daf0f4f3339d9fbab42b098045c1e4958ee3b308f4ae17be80b' +
-            '63808558d0adb02202f07e3d1f79dc8da285ae0d7f68083d769c11f5621ebd9691' +
-            'd6b48c0d4283d7d01 3045022100a346c61738304eac5e7702188764d19cdf68f4' +
-            '466196729db096d6c87ce18cdd022018c0e8ad03054b0e7e235cda6bedecf35881' +
-            'd7aa7d94ff425a8ace7220f38af001 52410479be667ef9dcbbac55a06295ce870' +
-            'b07029bfcdb2dce28d959f2815b16f81798483ada7726a3c4655da4fbfc0e1108a' +
-            '8fd17b448a68554199c47d08ffb10d4b84104c6047f9441ed7d6d3045406e95c07' +
-            'cd85c778e4b8cef3ca7abac09b95c709ee51ae168fea63dc339a3c58419466ceae' +
-            'ef7f632653266d0e1236431a950cfe52a4104f9308a019258c31049344f85f89d5' +
-            '229b531c845836f99b08601f113bce036f9388f7b0f632de8140fe337e62a37f35' +
-            '66500a99934c2231b6cb9fd7584b8e67253ae',
+          'OP_0 3045022100a0a016b341ccd897022ccf9a013ab0a5cbb6058496095feae' +
+            '43603fc5bc0b5a0022053ce8f1ecf858a8391a2a6f216639c4b53e310e2601d617' +
+            'b25f329fde92dabba01 3045022100ec580d42dd7016fa87d6abe391c0423f013f' +
+            '6860a6f5935df79aba6901156b7f0220191799fdae44643a937175ca7771eef003' +
+            'd80c0e12af88bf66bfa5ad86e397d101 52410479be667ef9dcbbac55a06295ce87' +
+            '0b07029bfcdb2dce28d959f2815b16f81798483ada7726a3c4655da4fbfc0e1108' +
+            'a8fd17b448a68554199c47d08ffb10d4b84104c6047f9441ed7d6d3045406e95c0' +
+            '7cd85c778e4b8cef3ca7abac09b95c709ee51ae168fea63dc339a3c58419466cea' +
+            'eef7f632653266d0e1236431a950cfe52a4104f9308a019258c31049344f85f89d' +
+            '5229b531c845836f99b08601f113bce036f9388f7b0f632de8140fe337e62a37f' +
+            '3566500a99934c2231b6cb9fd7584b8e67253ae',
         );
       });
 
@@ -963,11 +963,11 @@ for (const useOldSignArgs of [false, true]) {
 
         const incomplete = txb.buildIncomplete().toHex();
         const innerKeyPair = ECPair.fromWIF(
-          'L1uyy5qTuGrVXrmrsvHWHgVzW9kKdrp27wBC7Vs6nZDTF2BRUVwy',
+          'L1uyy5qTuGrVXrmrsvHWHgVzW9kKdrp27wBC7Vs6nZDTF2BQM6Lg',
         );
 
         // sign, as expected
-        txb.addOutput('1Gokm82v6DmtwKEB8AiVhm82hyFSsEvBDK', 15000);
+        txb.addOutput('FkyUD2mHeiTSNvFJ1GhyAGvMN8XQU1Fnfo', 15000);
         txb.sign({
           prevOutScriptType: 'p2pkh',
           vin: 0,
@@ -976,14 +976,14 @@ for (const useOldSignArgs of [false, true]) {
         const txId = txb.build().getId();
         assert.strictEqual(
           txId,
-          '54f097315acbaedb92a95455da3368eb45981cdae5ffbc387a9afc872c0f29b3',
+          '5b7f2c82759ae94d48f2684f490892bcdc66ac6b5effdebad7e038c43a1183ca',
         );
 
         // and, repeat
         txb = TransactionBuilder.fromTransaction(
           Transaction.fromHex(incomplete),
         );
-        txb.addOutput('1Gokm82v6DmtwKEB8AiVhm82hyFSsEvBDK', 15000);
+        txb.addOutput('FkyUD2mHeiTSNvFJ1GhyAGvMN8XQU1Fnfo', 15000);
         txb.sign({
           prevOutScriptType: 'p2pkh',
           vin: 0,

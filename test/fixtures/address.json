@@ -2,133 +2,132 @@
   "standard": [
     {
       "network": "bitcoin",
-      "version": 0,
+      "version": 36,
       "hash": "751e76e8199196d454941c45d1b3a323f1433bd6",
-      "base58check": "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",
+      "base58check": "Ffqz14cyvZYJavD76t6oHNDJnGiWcZMVxR",
       "script": "OP_DUP OP_HASH160 751e76e8199196d454941c45d1b3a323f1433bd6 OP_EQUALVERIFY OP_CHECKSIG"
     },
     {
       "network": "bitcoin",
       "version": 5,
       "hash": "cd7b44d0b03f2d026d1e586d7ae18903b0d385f6",
-      "base58check": "3LRW7jeCvQCRdPF8S3yUCfRAx4eqXFmdcr",
+      "base58check": "3LRW7jeCvQCRdPF8S3yUCfRAx4eqS1HUYL",
       "script": "OP_HASH160 cd7b44d0b03f2d026d1e586d7ae18903b0d385f6 OP_EQUAL"
     },
     {
       "network": "litecoin",
       "version": 50,
       "hash": "332bdfb31f688c0be0137c7c038a6d0fea0de0b6",
-      "base58check": "MCZjFcwYJwwYqXAbd3bbnxaCVGs81cp43Z",
+      "base58check": "MCZjFcwYJwwYqXAbd3bbnxaCVGs83BEBK2",
       "script": "OP_HASH160 332bdfb31f688c0be0137c7c038a6d0fea0de0b6 OP_EQUAL"
     },
     {
       "network": "litecoin",
       "version": 48,
       "hash": "6ac624143d19a3c91d2ac5605f0aebdfeac5b826",
-      "base58check": "LUxXFcwXFPpRZdMv4aYu6bDwPdC2skQ5YW",
+      "base58check": "LUxXFcwXFPpRZdMv4aYu6bDwPdC2w9qNqb",
       "script": "OP_DUP OP_HASH160 6ac624143d19a3c91d2ac5605f0aebdfeac5b826 OP_EQUALVERIFY OP_CHECKSIG"
     },
     {
       "network": "testnet",
       "version": 111,
       "hash": "751e76e8199196d454941c45d1b3a323f1433bd6",
-      "base58check": "mrCDrCybB6J1vRfbwM5hemdJz73FwDBC8r",
+      "base58check": "mrCDrCybB6J1vRfbwM5hemdJz73FuCDVWf",
       "script": "OP_DUP OP_HASH160 751e76e8199196d454941c45d1b3a323f1433bd6 OP_EQUALVERIFY OP_CHECKSIG"
     },
     {
       "network": "testnet",
       "version": 196,
       "hash": "cd7b44d0b03f2d026d1e586d7ae18903b0d385f6",
-      "base58check": "2NByiBUaEXrhmqAsg7BbLpcQSAQs1EDwt5w",
+      "base58check": "2NByiBUaEXrhmqAsg7BbLpcQSAQs1JH1pzF",
       "script": "OP_HASH160 cd7b44d0b03f2d026d1e586d7ae18903b0d385f6 OP_EQUAL"
     },
     {
       "network": "bitcoin",
       "version": 0,
-      "bech32": "BC1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KV8F3T4",
+      "bech32": "grs1qw508d6qejxtdg4y5r3zarvary0c5xw7k3k4sj5",
       "data": "751e76e8199196d454941c45d1b3a323f1433bd6",
       "script": "OP_0 751e76e8199196d454941c45d1b3a323f1433bd6"
-
     },
     {
       "network": "testnet",
       "version": 0,
-      "bech32": "tb1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3q0sl5k7",
+      "bech32": "tgrs1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3quvjfuq",
       "data": "1863143c14c5166804bd19203356da136c985678cd4d27a1b8c6329604903262",
       "script": "OP_0 1863143c14c5166804bd19203356da136c985678cd4d27a1b8c6329604903262"
     },
     {
       "network": "testnet",
       "version": 0,
-      "bech32": "tb1qqqqqp399et2xygdj5xreqhjjvcmzhxw4aywxecjdzew6hylgvsesrxh6hy",
+      "bech32": "tgrs1qqqqqp399et2xygdj5xreqhjjvcmzhxw4aywxecjdzew6hylgvsess668a6",
       "data": "000000c4a5cad46221b2a187905e5266362b99d5e91c6ce24d165dab93e86433",
       "script": "OP_0 000000c4a5cad46221b2a187905e5266362b99d5e91c6ce24d165dab93e86433"
     },
     {
       "network": "regtest",
       "version": 0,
-      "bech32": "bcrt1qjh3dnrafy8f2zszh5sdqn6c3ycfljh930yza9nt72v30dkw8mlvscn82zx",
+      "bech32": "grsrt1qjh3dnrafy8f2zszh5sdqn6c3ycfljh930yza9nt72v30dkw8mlvs37yq0d",
       "data": "95e2d98fa921d2a14057a41a09eb112613f95cb17905d2cd7e5322f6d9c7dfd9",
       "script": "OP_0 95e2d98fa921d2a14057a41a09eb112613f95cb17905d2cd7e5322f6d9c7dfd9"
     },
     {
       "network": "regtest",
       "version": 0,
-      "bech32": "bcrt1qqqqqqqqqqqqqqahrwf6d62emdxmpq8gu3xe9au9fjwc9sxxn4k2qujfh7u",
+      "bech32": "grsrt1qqqqqqqqqqqqqqahrwf6d62emdxmpq8gu3xe9au9fjwc9sxxn4k2q4l2anh",
       "data": "000000000000000076e37274dd2b3b69b6101d1c89b25ef0a993b05818d3ad94",
       "script": "OP_0 000000000000000076e37274dd2b3b69b6101d1c89b25ef0a993b05818d3ad94"
     }
   ],
   "bech32": [
     {
-      "address": "bc1pw508d6qejxtdg4y5r3zarvary0c5xw7kw508d6qejxtdg4y5r3zarvary0c5xw7k7grplx",
+      "address": "grs1pw508d6qejxtdg4y5r3zarvary0c5xw7kw508d6qejxtdg4y5r3zarvary0c5xw7ksl8smy",
       "version": 1,
-      "prefix": "bc",
+      "prefix": "grs",
       "data": "751e76e8199196d454941c45d1b3a323f1433bd6751e76e8199196d454941c45d1b3a323f1433bd6"
     },
     {
-      "address": "bc1zw508d6qejxtdg4y5r3zarvaryvg6kdaj",
+      "address": "grs1zw508d6qejxtdg4y5r3zarvaryvjs000a",
       "version": 2,
-      "prefix": "bc",
+      "prefix": "grs",
       "data": "751e76e8199196d454941c45d1b3a323"
     },
     {
-      "address": "BC1SW50QA3JX3S",
+      "address": "grs1sw50qfpwehr",
       "version": 16,
-      "prefix": "bc",
+      "prefix": "grs",
       "data": "751e"
     }
   ],
   "invalid": {
     "bech32": [
       {
-        "address": "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t5",
+        "address": "grs1qw508d6qejxtdg4y5r3zarvary0c5xw7k3k4sjq",
         "exception": "Invalid checksum"
       },
       {
-        "address": "tb1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3q0sL5k7",
+        "address": "tgrs1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3quvjfuQ",
         "exception": "Mixed-case string"
       },
       {
-        "address": "tb1pw508d6qejxtdg4y5r3zarqfsj6c3",
+        "address": "tgrs1pw508d6qejxtdg4y5r3zarq8ca935",
         "exception": "Excess padding"
       },
       {
-        "address": "bc1zw508d6qejxtdg4y5r3zarvaryvqyzf3du",
+        "address": "grs1zw508d6qejxtdg4y5r3zarvaryvqktx56l",
         "exception": "Excess padding"
       },
       {
-        "address": "tb1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3pjxtptv",
+        "address": "tgrs1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3pp6xupj",
         "exception": "Non-zero padding"
       }
     ],
     "frombase58check": [
       {
-        "address": "7SeEnXWPaCCALbVrTnszCVGfRU8cGfx",
+        "address": "2ZEw5Hcv1hTb6YUQJ69y1V7uhcoCWEtKB",
         "exception": "is too short"
       },
       {
-        "address": "j9ywUkWg2fTQrouxxh5rSZhRvrjMkEUfuiKe",
+        "address": "XK2DYnVZLwCDSdngxLFKaaofGhcG3Lsq6EE",
         "exception": "is too long"
       }
     ],
@@ -161,42 +160,42 @@
       },
       {
         "exception": "has an invalid prefix",
-        "address": "BC1SW50QA3JX3S",
+        "address": "grs1sw50qfpwehr",
         "network": {
           "bech32": "foo"
         }
       },
       {
         "exception": "has no matching Script",
-        "address": "bc1rw5uspcuh"
+        "address": "grs1rw5v4pps9"
       },
       {
         "exception": "has no matching Script",
-        "address": "bc1pw508d6qejxtdg4y5r3zarvary0c5xw7kw508d6qejxtdg4y5r3zarvary0c5xw7k7grplx"
+        "address": "grs1pw508d6qejxtdg4y5r3zarvary0c5xw7kw508d6qejxtdg4y5r3zarvary0c5xw7ksl8smy"
       },
       {
         "exception": "has no matching Script",
-        "address": "bc1zw508d6qejxtdg4y5r3zarvaryvg6kdaj"
+        "address": "grs1zw508d6qejxtdg4y5r3zarvaryvjs000a"
       },
       {
         "exception": "has no matching Script",
-        "address": "BC1SW50QA3JX3S"
+        "address": "grs1sw50qfpwehr"
       },
       {
         "exception": "has no matching Script",
-        "address": "bc10w508d6qejxtdg4y5r3zarvary0c5xw7kw508d6qejxtdg4y5r3zarvary0c5xw7kw5rljs90"
+        "address": "grs10w508d6qejxtdg4y5r3zarvary0c5xw7kw508d6qejxtdg4y5r3zarvary0c5xw7kw5m5pmg5"
       },
       {
         "exception": "has no matching Script",
-        "address": "BC13W508D6QEJXTDG4Y5R3ZARVARY0C5XW7KN40WF2"
+        "address": "grs13w508d6qejxtdg4y5r3zarvary0c5xw7kwyn0st"
       },
       {
         "exception": "has no matching Script",
-        "address": "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t5"
+        "address": "grs1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t5"
       },
       {
         "exception": "has no matching Script",
-        "address": "bc1qqqqqqqqqqv9qus"
+        "address": "grs1qqqqqqqqqfcc6my"
       }
     ]
   }
