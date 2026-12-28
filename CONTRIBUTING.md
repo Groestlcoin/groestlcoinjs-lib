@@ -65,10 +65,10 @@ Using TypeScript is for preventing bugs while writing code, as well as automatic
 
 
 ## We adhere to Groestlcoin-Core policy
-Bitcoin script payment/script templates are based on community consensus,  but typically adhere to groestlcoin-core node policy by default.
+Groestlcoin script payment/script templates are based on community consensus,  but typically adhere to groestlcoin-core node policy by default.
 
-- `bitcoinjs.script.decompile` is consensus bound only,  it does not reject based on policy.
-- `bitcoinjs.script.compile` will try to adhere to groestlcoin-core `IsStandard` policies rules. (eg. minimalpush in https://github.com/bitcoinjs/bitcoinjs-lib/pull/638)
+- `groestlcoinjs.script.decompile` is consensus bound only,  it does not reject based on policy.
+- `groestlcoinjs.script.compile` will try to adhere to groestlcoin-core `IsStandard` policies rules. (eg. minimalpush in https://github.com/bitcoinjs/bitcoinjs-lib/pull/638)
 
 Any elliptic curve `sign` operations should adhere to `IsStandard` policies, like `LOW_S`, but `verify` should not reject them [by default].
 

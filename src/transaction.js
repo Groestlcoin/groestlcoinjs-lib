@@ -38,6 +38,9 @@ const BLANK_OUTPUT = {
 function isOutput(out) {
   return out.value !== undefined;
 }
+/**
+ * Represents a Groestlcoin transaction.
+ */
 class Transaction {
   constructor() {
     this.version = 1;
@@ -145,6 +148,11 @@ class Transaction {
       return x.witness.length !== 0;
     });
   }
+  stripWitnesses() {
+    this.ins.forEach(input => {
+      input.witness = EMPTY_WITNESS; // Set witness data to an empty array
+    });
+  }
   weight() {
     const base = this.byteLength(false);
     const total = this.byteLength(true);
@@ -196,7 +204,7 @@ class Transaction {
   /**
    * Hash transaction for signing a specific input.
    *
-   * Bitcoin uses a different hash for each signed transaction input.
+   * Groestlcoin uses a different hash for each signed transaction input.
    * This method copies the transaction, makes the necessary changes based on the
    * hashType, and then hashes the result.
    * This hash can then be used to sign the provided transaction input.

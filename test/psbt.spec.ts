@@ -14,7 +14,15 @@ import { initEccLib } from '../src';
 const bip32 = BIP32Factory(ecc);
 const ECPair = ECPairFactory(ecc);
 
-import { networks as NETWORKS, payments, Psbt, Signer, SignerAsync } from '..';
+import {
+  crypto as bitcoinCrypto,
+  networks as NETWORKS,
+  payments,
+  Psbt,
+  Signer,
+  SignerAsync,
+  Transaction,
+} from '..';
 
 import * as preFixtures from './fixtures/psbt.json';
 import * as taprootFixtures from './fixtures/p2tr.json';
@@ -1177,6 +1185,258 @@ describe(`Psbt`, () => {
       (psbt as any).__CACHE.__FEE_RATE = undefined;
       assert.strictEqual(psbt.getFeeRate(), f.fee);
     });
+  });
+
+  describe('prevout resolution', () => {
+    const key = ECPair.fromPrivateKey(Buffer.alloc(32, 1));
+    const otherKey = ECPair.fromPrivateKey(Buffer.alloc(32, 2));
+    const value = 100000;
+    const claimedValue = 2000;
+    const outputValue = 1000;
+    const conflictError = /Witness UTXO .*non-witness UTXO/;
+
+    function makeParent(script: Buffer, amount = value): Transaction {
+      const parent = new Transaction();
+      parent.addInput(Buffer.alloc(32, 3), 0);
+      parent.addOutput(script, amount);
+      return parent;
+    }
+
+    function makePsbt(
+      parent: Transaction,
+      inputData: Record<string, unknown>,
+    ): Psbt {
+      return new Psbt()
+        .addInput({ hash: parent.getId(), index: 0, ...inputData })
+        .addOutput({
+          script: payments.p2wpkh({ pubkey: otherKey.publicKey }).output!,
+          value: outputValue,
+        });
+    }
+
+    function signAndFinalize(psbt: Psbt): Psbt {
+      psbt.signInput(0, key);
+      assert.strictEqual(psbt.validateSignaturesOfInput(0, validator), true);
+      return psbt.finalizeAllInputs();
+    }
+
+    it('rejects a conflicting value when signing SegWit', () => {
+      const script = payments.p2wpkh({ pubkey: key.publicKey }).output!;
+      const parent = makeParent(script);
+      const psbt = makePsbt(parent, {
+        nonWitnessUtxo: parent.toBuffer(),
+        witnessUtxo: { script, value: claimedValue },
+      });
+      assert.throws(() => psbt.signInput(0, key), conflictError);
+    });
+
+    it('rejects a conflicting value when validating SegWit', () => {
+      const script = payments.p2wpkh({ pubkey: key.publicKey }).output!;
+      const parent = makeParent(script);
+      const signed = makePsbt(parent, { nonWitnessUtxo: parent.toBuffer() });
+      signed.signInput(0, key);
+      signed.updateInput(0, { witnessUtxo: { script, value: claimedValue } });
+      assert.throws(
+        () => signed.validateSignaturesOfInput(0, validator),
+        conflictError,
+      );
+    });
+
+    it('rejects a conflicting script after parsing', () => {
+      const script = payments.p2wpkh({ pubkey: key.publicKey }).output!;
+      const parent = makeParent(script);
+      const psbt = makePsbt(parent, {
+        nonWitnessUtxo: parent.toBuffer(),
+        witnessUtxo: {
+          script: payments.p2wpkh({ pubkey: otherKey.publicKey }).output!,
+          value,
+        },
+      });
+      const parsed = Psbt.fromBuffer(psbt.toBuffer());
+      assert.throws(() => parsed.getInputType(0), conflictError);
+    });
+
+    it('rejects a conflicting legacy prevout', () => {
+      const script = payments.p2pkh({ pubkey: key.publicKey }).output!;
+      const parent = makeParent(script);
+      const psbt = makePsbt(parent, {
+        nonWitnessUtxo: parent.toBuffer(),
+        witnessUtxo: { script, value: claimedValue },
+      });
+      assert.throws(() => psbt.signInput(0, key), conflictError);
+    });
+
+    it('rejects a conflicting Taproot prevout', () => {
+      initEccLib(ecc);
+      const internalKey = bip32.fromSeed(Buffer.alloc(32, 4));
+      const internalPubkey = internalKey.publicKey.slice(1, 33);
+      const script = payments.p2tr({ internalPubkey }).output!;
+      const parent = makeParent(script);
+      const psbt = makePsbt(parent, {
+        nonWitnessUtxo: parent.toBuffer(),
+        witnessUtxo: { script, value: claimedValue },
+        tapInternalKey: internalPubkey,
+      });
+      const tweakedKey = internalKey.tweak(
+        bitcoinCrypto.taggedHash('TapTweak', internalPubkey),
+      );
+      assert.throws(() => psbt.signInput(0, tweakedKey), conflictError);
+    });
+
+    it('validates the non-witness parent hash and output index for fees', () => {
+      const script = payments.p2wpkh({ pubkey: key.publicKey }).output!;
+      const parent = makeParent(script);
+      const wrongHash = new Psbt()
+        .addInput({
+          hash: Buffer.alloc(32, 5),
+          index: 0,
+          nonWitnessUtxo: parent.toBuffer(),
+          finalScriptWitness: Buffer.from([0]),
+        })
+        .addOutput({ script, value: outputValue });
+      assert.throws(
+        () => wrongHash.getFee(),
+        /Non-witness UTXO hash for input #0 doesn't match/,
+      );
+      const missingOutput = new Psbt()
+        .addInput({
+          hash: parent.getId(),
+          index: 1,
+          nonWitnessUtxo: parent.toBuffer(),
+          finalScriptWitness: Buffer.from([0]),
+        })
+        .addOutput({ script, value: outputValue });
+      assert.throws(
+        () => missingOutput.getFee(),
+        /Non-witness UTXO for input #0 has no output #1/,
+      );
+    });
+
+    it('rejects finalized inputs without UTXO amounts', () => {
+      const script = payments.p2wpkh({ pubkey: key.publicKey }).output!;
+      const psbt = new Psbt()
+        .addInput({
+          hash: Buffer.alloc(32, 6),
+          index: 0,
+          finalScriptWitness: Buffer.from([0]),
+        })
+        .addOutput({ script, value: 0 });
+      assert.throws(() => psbt.getFee(), /Need a Utxo input item for input #0/);
+      assert.throws(
+        () => psbt.extractTransaction(),
+        /Need a Utxo input item for input #0/,
+      );
+    });
+
+    it('preserves single and matching UTXOs with correct fee accounting', () => {
+      const script = payments.p2wpkh({ pubkey: key.publicKey }).output!;
+      const parent = makeParent(script);
+      const witnessUtxo = { script, value };
+      const inputVariants = [
+        { witnessUtxo },
+        { nonWitnessUtxo: parent.toBuffer() },
+        { nonWitnessUtxo: parent.toBuffer(), witnessUtxo },
+      ];
+      inputVariants.forEach(inputData => {
+        const psbt = signAndFinalize(makePsbt(parent, inputData));
+        const tx = psbt.extractTransaction(true);
+        const expectedFee = value - outputValue;
+        assert.strictEqual(psbt.getFee(), expectedFee);
+        assert.strictEqual(
+          psbt.getFeeRate(),
+          Math.floor(expectedFee / tx.virtualSize()),
+        );
+      });
+      const guarded = signAndFinalize(
+        makePsbt(parent, { nonWitnessUtxo: parent.toBuffer(), witnessUtxo }),
+      );
+      guarded.setMaximumFeeRate(100);
+      assert.throws(
+        () => guarded.extractTransaction(),
+        /Warning: You are paying around/,
+      );
+    });
+
+    it('rejects a conflicting update after fees have been cached', () => {
+      const script = payments.p2wpkh({ pubkey: key.publicKey }).output!;
+      const parent = makeParent(script);
+      const psbt = signAndFinalize(
+        makePsbt(parent, { nonWitnessUtxo: parent.toBuffer() }),
+      );
+      assert.strictEqual(psbt.getFee(), value - outputValue);
+      psbt.updateInput(0, { witnessUtxo: { script, value: claimedValue } });
+      assert.throws(() => psbt.getFee(), conflictError);
+    });
+
+    it('rejects a conflicting combine after fees have been cached', () => {
+      const script = payments.p2wpkh({ pubkey: key.publicKey }).output!;
+      const parent = makeParent(script);
+      const psbt = signAndFinalize(
+        makePsbt(parent, { nonWitnessUtxo: parent.toBuffer() }),
+      );
+      assert.strictEqual(psbt.getFee(), value - outputValue);
+      const peer = makePsbt(parent, {
+        witnessUtxo: { script, value: claimedValue },
+      });
+      psbt.combine(peer);
+      assert.throws(() => psbt.getFee(), conflictError);
+    });
+
+    it('applies the maximum fee check to the resolved prevout', () => {
+      const script = payments.p2wpkh({ pubkey: key.publicKey }).output!;
+      const parent = makeParent(script);
+      const psbt = signAndFinalize(
+        makePsbt(parent, { nonWitnessUtxo: parent.toBuffer() }),
+      );
+      psbt.updateInput(0, { witnessUtxo: { script, value: claimedValue } });
+      psbt.setMaximumFeeRate(100);
+      assert.throws(() => psbt.extractTransaction(), conflictError);
+    });
+  });
+
+  describe('create 1-to-1 transaction', () => {
+    const alice = ECPair.fromWIF(
+      'L2uPYXe17xSTqbCjZvL2DsyXPCbXspvcu5mHLDYUgzdUbZGSKrSr',
+    );
+    const psbt = new Psbt();
+    psbt.addInput({
+      hash: '7d067b4a697a09d2c3cff7d4d9506c9955e93bff41bf82d439da7d030382bc3e',
+      index: 0,
+      nonWitnessUtxo: Buffer.from(
+        '0200000001f9f34e95b9d5c8abcd20fc5bd4a825d1517be62f0f775e5f36da944d9' +
+          '452e550000000006b483045022100c86e9a111afc90f64b4904bd609e9eaed80d48' +
+          'ca17c162b1aca0a788ac3526f002207bb79b60d4fc6526329bf18a77135dc566020' +
+          '9e761da46e1c2f1152ec013215801210211755115eabf846720f5cb18f248666fec' +
+          '631e5e1e66009ce3710ceea5b1ad13ffffffff01905f0100000000001976a9148bb' +
+          'c95d2709c71607c60ee3f097c1217482f518d88ac00000000',
+        'hex',
+      ),
+      sighashType: 1,
+    });
+    psbt.addOutput({
+      address: '1KRMKfeZcmosxALVYESdPNez1AP1mEtywp',
+      value: 80000,
+    });
+    psbt.signInput(0, alice);
+    assert.throws(() => {
+      psbt.setVersion(3);
+    }, new RegExp('Can not modify transaction, signatures exist.'));
+    psbt.validateSignaturesOfInput(0, validator);
+    psbt.finalizeAllInputs();
+    assert.throws(() => {
+      psbt.setVersion(3);
+    }, new RegExp('Can not modify transaction, signatures exist.'));
+    assert.strictEqual(psbt.inputHasPubkey(0, alice.publicKey), true);
+    assert.strictEqual(psbt.outputHasPubkey(0, alice.publicKey), false);
+    assert.strictEqual(
+      psbt.extractTransaction().toHex(),
+      '02000000013ebc8203037dda39d482bf41ff3be955996c50d9d4f7cfc3d2097a694a7' +
+        'b067d000000006b483045022100931b6db94aed25d5486884d83fc37160f37f3368c0' +
+        'd7f48c757112abefec983802205fda64cff98c849577026eb2ce916a50ea70626a766' +
+        '9f8596dd89b720a26b4d501210365db9da3f8a260078a7e8f8b708a1161468fb2323f' +
+        'fda5ec16b261ec1056f455ffffffff0180380100000000001976a914ca0d36044e0dc' +
+        '08a22724efa6f6a07b0ec4c79aa88ac00000000',
+    );
   });
 
   describe('Method return types', () => {

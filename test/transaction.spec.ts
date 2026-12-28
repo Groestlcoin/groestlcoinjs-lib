@@ -135,6 +135,16 @@ describe('Transaction', () => {
     });
   });
 
+  describe('stripWitnesses', () => {
+    fixtures.valid.forEach(f => {
+      it('removes witness from the transaction if it exists', () => {
+        const T = Transaction.fromHex(f.whex ? f.whex : f.hex);
+        T.stripWitnesses();
+        assert.strictEqual(T.hasWitnesses(), false);
+      });
+    });
+  });
+
   describe('weight/virtualSize', () => {
     it('computes virtual size', () => {
       fixtures.valid.forEach(f => {
@@ -350,7 +360,7 @@ describe('Transaction', () => {
   });
 
   describe('setWitness', () => {
-    it('only accepts a a witness stack (Array of Buffers)', () => {
+    it('only accepts a witness stack (Array of Buffers)', () => {
       assert.throws(() => {
         (new Transaction().setWitness as any)(0, 'foobar');
       }, /Expected property "1" of type \[Buffer], got String "foobar"/);

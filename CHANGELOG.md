@@ -1,8 +1,14 @@
+# 6.1.10
+Updated to 6.1.10 upstream
+
 # 6.1.5
 Updated to 6.1.5 upstream
 
 # 6.0.1
 Updated to 6.0.1 upstream
+
+# 5.2.3
+Updated to 5.2.3 upstream
 
 # 5.2.0
 Updated to 5.2.0 upstream

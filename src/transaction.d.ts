@@ -10,6 +10,9 @@ export interface Input {
     sequence: number;
     witness: Buffer[];
 }
+/**
+ * Represents a Groestlcoin transaction.
+ */
 export declare class Transaction {
     static readonly DEFAULT_SEQUENCE = 4294967295;
     static readonly SIGHASH_DEFAULT = 0;
@@ -32,6 +35,7 @@ export declare class Transaction {
     addInput(hash: Buffer, index: number, sequence?: number, scriptSig?: Buffer): number;
     addOutput(scriptPubKey: Buffer, value: number): number;
     hasWitnesses(): boolean;
+    stripWitnesses(): void;
     weight(): number;
     virtualSize(): number;
     byteLength(_ALLOW_WITNESS?: boolean): number;
@@ -39,7 +43,7 @@ export declare class Transaction {
     /**
      * Hash transaction for signing a specific input.
      *
-     * Bitcoin uses a different hash for each signed transaction input.
+     * Groestlcoin uses a different hash for each signed transaction input.
      * This method copies the transaction, makes the necessary changes based on the
      * hashType, and then hashes the result.
      * This hash can then be used to sign the provided transaction input.
