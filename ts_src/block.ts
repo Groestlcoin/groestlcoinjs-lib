@@ -1,9 +1,9 @@
 import { BufferReader, BufferWriter, reverseBuffer } from './bufferutils';
 import * as bcrypto from './crypto';
+import { fastMerkleRoot } from './merkle';
 import { Transaction } from './transaction';
 import * as types from './types';
 
-const fastMerkleRoot = require('merkle-lib/fastRoot');
 const typeforce = require('typeforce');
 const varuint = require('varuint-bitcoin');
 
@@ -59,16 +59,24 @@ export class Block {
   }
 
   static calculateTarget(bits: number): Buffer {
-    const exponent = ((bits & 0xff000000) >> 24) - 3;
+    const size = bits >>> 24;
     const mantissa = bits & 0x007fffff;
     const target = Buffer.alloc(32, 0);
-    target.writeUIntBE(mantissa, 29 - exponent, 3);
+    if (size === 0) return target;
+    if (size < 3) {
+      target.writeUIntBE(mantissa >>> (8 * (3 - size)), 32 - size, size);
+    } else if (size > 32) {
+      target.writeUIntBE(mantissa, 0, 35 - size);
+    } else {
+      target.writeUIntBE(mantissa, 32 - size, 3);
+    }
     return target;
   }
 
   static calculateMerkleRoot(
     transactions: Transaction[],
     forWitness?: boolean,
+    mutated?: { value: boolean },
   ): Buffer {
     typeforce([{ getHash: types.Function }], transactions);
     if (transactions.length === 0) throw errorMerkleNoTxes;
@@ -79,7 +87,7 @@ export class Block {
       transaction.getHash(forWitness!),
     );
 
-    const rootHash = fastMerkleRoot(hashes, bcrypto.hash256);
+    const rootHash = fastMerkleRoot(hashes, bcrypto.hash256, mutated);
 
     return forWitness
       ? bcrypto.hash256(
@@ -202,7 +210,24 @@ export class Block {
     );
   }
 
+  /**
+   * Checks the hash against a positive, nonzero target that fits in 256 bits.
+   * Callers must also enforce the network's target limit and expected difficulty.
+   */
   checkProofOfWork(): boolean {
+    const size = this.bits >>> 24;
+    let word = this.bits & 0x007fffff;
+    if (size <= 3) word >>>= 8 * (3 - size);
+
+    if (
+      word === 0 ||
+      (this.bits & 0x00800000) !== 0 ||
+      size > 34 ||
+      (word > 0xff && size > 33) ||
+      (word > 0xffff && size > 32)
+    )
+      return false;
+
     const hash: Buffer = reverseBuffer(this.getHash());
     const target = Block.calculateTarget(this.bits);
 
@@ -212,8 +237,13 @@ export class Block {
   private __checkMerkleRoot(): boolean {
     if (!this.transactions) throw errorMerkleNoTxes;
 
-    const actualMerkleRoot = Block.calculateMerkleRoot(this.transactions);
-    return this.merkleRoot!.compare(actualMerkleRoot) === 0;
+    const mutated = { value: false };
+    const actualMerkleRoot = Block.calculateMerkleRoot(
+      this.transactions,
+      false,
+      mutated,
+    );
+    return !mutated.value && this.merkleRoot!.compare(actualMerkleRoot) === 0;
   }
 
   private __checkWitnessCommit(): boolean {

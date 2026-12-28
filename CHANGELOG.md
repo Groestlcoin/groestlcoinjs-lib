@@ -1,3 +1,16 @@
+# 5.2.3
+__fixed__
+- Reject negative, zero and overflowing compact targets in `Block.checkProofOfWork()`.
+- Decode valid compact targets with small exponents or leading zero bytes in `Block.calculateTarget()`.
+
+# 5.2.2
+__fixed__
+- Resolve PSBT input UTXOs consistently for signing, validation and fee accounting.
+
+# 5.2.1
+__fixed__
+- Detect duplicate pairs when computing Merkle roots and reject blocks with mutated transaction trees.
+
 # 5.2.0
 __changed__
 - Updated PSBT to allow for witnessUtxo and nonWitnessUtxo simultaneously (Re: segwit psbt bug) (#1563)
