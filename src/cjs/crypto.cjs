@@ -52,6 +52,7 @@ exports.TAGGED_HASH_PREFIXES =
     void 0;
 exports.hash160 = hash160;
 exports.hash256 = hash256;
+exports.groestl = groestl;
 exports.taggedHash = taggedHash;
 /**
  * A module for hashing functions.
@@ -59,28 +60,30 @@ exports.taggedHash = taggedHash;
  *
  * @packageDocumentation
  */
-const ripemd160_1 = require('@noble/hashes/ripemd160');
+const ripemd160_1 = require('hashes-grs/ripemd160');
 Object.defineProperty(exports, 'ripemd160', {
   enumerable: true,
   get: function () {
     return ripemd160_1.ripemd160;
   },
 });
-const sha256_1 = require('@noble/hashes/sha256');
+const sha256_1 = require('hashes-grs/sha256');
 Object.defineProperty(exports, 'sha256', {
   enumerable: true,
   get: function () {
     return sha256_1.sha256;
   },
 });
-const tools = __importStar(require('uint8array-tools'));
-var sha1_1 = require('@noble/hashes/sha1');
+const sha1_1 = require('hashes-grs/sha1');
 Object.defineProperty(exports, 'sha1', {
   enumerable: true,
   get: function () {
     return sha1_1.sha1;
   },
 });
+const groestl512_1 = require('hashes-grs/groestl512');
+const groestl256_1 = require('hashes-grs/groestl256');
+const tools = __importStar(require('uint8array-tools'));
 /**
  * Computes the HASH160 (RIPEMD-160 after SHA-256) of the given buffer.
  *
@@ -99,6 +102,17 @@ function hash160(buffer) {
 function hash256(buffer) {
   return (0, sha256_1.sha256)((0, sha256_1.sha256)(buffer));
 }
+/**
+ * Computes the Groestl-512/256 hash of the given buffer.
+ *
+ * @param buffer - The input data to be hashed.
+ * @returns The Groestl-512/256 hash of the input buffer.
+ */
+function groestl(buffer) {
+  return Uint8Array.from(
+    (0, groestl256_1.groestl256)((0, groestl512_1.groestl512)(buffer)),
+  );
+}
 exports.TAGS = [
   'BIP0340/challenge',
   'BIP0340/aux',
@@ -111,7 +125,7 @@ exports.TAGS = [
   'KeyAgg coefficient',
 ];
 /**
- * A collection of tagged hash prefixes used in various BIP (Bitcoin Improvement Proposals)
+ * A collection of tagged hash prefixes used in various BIPs
  * and Taproot-related operations. Each prefix is represented as a `Uint8Array`.
  *
  * @constant

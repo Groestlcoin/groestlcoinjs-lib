@@ -1,6 +1,6 @@
 import * as assert from 'assert';
 import { describe, it } from 'mocha';
-import { Block } from 'bitcoinjs-lib';
+import { Block } from 'groestlcoinjs-lib';
 import * as tools from 'uint8array-tools';
 
 describe('Block proof of work', () => {
@@ -68,16 +68,16 @@ describe('Block proof of work', () => {
     );
   });
 
-  it('accepts the regtest genesis header', () => {
+  it('accepts the Groestlcoin regtest genesis header', () => {
     const block = Block.fromHex(
-      '01000000' +
+      '03000000' +
         '00'.repeat(32) +
-        '3ba3edfd7a7b12b27ac72c3e67768f617fc81bc3888a51323a9fb8aa4b1e5e4a' +
-        'dae5494dffff7f2002000000',
+        'bb2866aaca46c4428ad08b57bc9d1493abaf64724b6c3052a7c8f958df68e93c' +
+        '02a8d455ffff001e950a6400',
     );
     assert.strictEqual(
       block.getId(),
-      '0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206',
+      '000000ffbb50fc9898cdd36ec163e6ba23230164c0052a28876255b7dcf2cd36',
     );
     assert.strictEqual(block.checkProofOfWork(), true);
   });

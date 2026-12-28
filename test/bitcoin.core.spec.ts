@@ -1,7 +1,7 @@
 import * as assert from 'assert';
 import base58 from 'bs58';
 import { describe, it } from 'mocha';
-import * as bitcoin from 'bitcoinjs-lib';
+import * as bitcoin from 'groestlcoinjs-lib';
 import base58EncodeDecode from './fixtures/core/base58_encode_decode.json';
 import base58KeysInvalid from './fixtures/core/base58_keys_invalid.json';
 import base58KeysValid from './fixtures/core/base58_keys_valid.json';
@@ -12,7 +12,7 @@ import sigHash from './fixtures/core/sighash.json';
 import txValid from './fixtures/core/tx_valid.json';
 import * as tools from 'uint8array-tools';
 
-describe('Bitcoin-core', () => {
+describe('Groestlcoin-core', () => {
   // base58EncodeDecode
   describe('base58', () => {
     base58EncodeDecode.forEach(f => {
@@ -36,7 +36,7 @@ describe('Bitcoin-core', () => {
   });
 
   // base58KeysValid
-  describe('address.toBase58Check', () => {
+  describe('address.toBase58GrsCheck', () => {
     const typeMap: any = {
       pubkey: 'pubKeyHash',
       script: 'scriptHash',
@@ -56,7 +56,7 @@ describe('Bitcoin-core', () => {
 
       it('can export ' + expected, () => {
         assert.strictEqual(
-          bitcoin.address.toBase58Check(hash, version),
+          bitcoin.address.toBase58GrsCheck(hash, version),
           expected,
         );
       });
@@ -64,7 +64,7 @@ describe('Bitcoin-core', () => {
   });
 
   // base58KeysInvalid
-  describe('address.fromBase58Check', () => {
+  describe('address.fromBase58GrsCheck', () => {
     const allowedNetworks = [
       bitcoin.networks.bitcoin.pubKeyHash,
       bitcoin.networks.bitcoin.scriptHash,
@@ -77,7 +77,7 @@ describe('Bitcoin-core', () => {
 
       it('throws on ' + strng, () => {
         assert.throws(() => {
-          const address = bitcoin.address.fromBase58Check(strng);
+          const address = bitcoin.address.fromBase58GrsCheck(strng);
 
           assert.notStrictEqual(
             allowedNetworks.indexOf(address.version),

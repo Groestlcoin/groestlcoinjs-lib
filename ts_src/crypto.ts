@@ -4,12 +4,14 @@
  *
  * @packageDocumentation
  */
-import { ripemd160 } from '@noble/hashes/ripemd160';
-import { sha256 } from '@noble/hashes/sha256';
+import { ripemd160 } from 'hashes-grs/ripemd160';
+import { sha256 } from 'hashes-grs/sha256';
+import { sha1 } from 'hashes-grs/sha1';
+import { groestl512 } from 'hashes-grs/groestl512';
+import { groestl256 } from 'hashes-grs/groestl256';
 import * as tools from 'uint8array-tools';
 
-export { ripemd160, sha256 };
-export { sha1 } from '@noble/hashes/sha1';
+export { ripemd160, sha256, sha1 };
 
 /**
  * Computes the HASH160 (RIPEMD-160 after SHA-256) of the given buffer.
@@ -31,6 +33,16 @@ export function hash256(buffer: Uint8Array): Uint8Array {
   return sha256(sha256(buffer));
 }
 
+/**
+ * Computes the Groestl-512/256 hash of the given buffer.
+ *
+ * @param buffer - The input data to be hashed.
+ * @returns The Groestl-512/256 hash of the input buffer.
+ */
+export function groestl(buffer: Uint8Array): Uint8Array {
+  return Uint8Array.from(groestl256(groestl512(buffer)));
+}
+
 export const TAGS = [
   'BIP0340/challenge',
   'BIP0340/aux',
@@ -48,7 +60,7 @@ type TaggedHashPrefixes = {
 };
 
 /**
- * A collection of tagged hash prefixes used in various BIP (Bitcoin Improvement Proposals)
+ * A collection of tagged hash prefixes used in various BIPs
  * and Taproot-related operations. Each prefix is represented as a `Uint8Array`.
  *
  * @constant

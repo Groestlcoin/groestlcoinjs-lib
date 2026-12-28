@@ -174,7 +174,7 @@ class Block {
     );
   }
   getHash() {
-    return bcrypto.hash256(this.toBuffer(true));
+    return bcrypto.groestl(this.toBuffer(true));
   }
   getId() {
     return tools.toHex((0, bufferutils_js_1.reverseBuffer)(this.getHash()));

@@ -53,7 +53,7 @@ const v = __importStar(require('valibot'));
 const OPS = bscript.OPS;
 // output: OP_RETURN ...
 /**
- * Embeds data in a Bitcoin payment.
+ * Embeds data in a Groestlcoin payment.
  * @param a - The payment object.
  * @param opts - Optional payment options.
  * @returns The modified payment object.

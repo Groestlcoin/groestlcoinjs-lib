@@ -45,7 +45,7 @@ export type ValidateSigFunction = (pubkey: Uint8Array, msghash: Uint8Array, sign
  *
  * Combiner: psbts can be combined easily with `psbt.combine(psbt2, psbt3, psbt4 ...)`
  *   the psbt calling combine will always have precedence when a conflict occurs.
- *   Combine checks if the internal bitcoin transaction is the same, so be sure that
+ *   Combine checks if the internal Groestlcoin transaction is the same, so be sure that
  *   all sequences, version, locktime, etc. are the same before combining.
  *
  * Input Finalizer: This role is fairly important. Not only does it need to construct

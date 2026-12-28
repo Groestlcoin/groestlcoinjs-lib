@@ -45,7 +45,7 @@ var __importStar =
   };
 Object.defineProperty(exports, '__esModule', { value: true });
 exports.p2wsh = p2wsh;
-const sha256_1 = require('@noble/hashes/sha256');
+const sha256_1 = require('hashes-grs/sha256');
 const networks_js_1 = require('../networks.cjs');
 const bscript = __importStar(require('../script.cjs'));
 const types_js_1 = require('../types.cjs');

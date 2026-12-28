@@ -36,7 +36,7 @@ export { toXOnly };
  */
 const DEFAULT_OPTS = {
   /**
-   * A bitcoinjs Network object. This is only used if you pass an `address`
+   * A groestlcoinjs Network object. This is only used if you pass an `address`
    * parameter to addOutput. Otherwise it is not needed and can be left default.
    */
   network: btcNetwork,
@@ -72,7 +72,7 @@ const DEFAULT_OPTS = {
  *
  * Combiner: psbts can be combined easily with `psbt.combine(psbt2, psbt3, psbt4 ...)`
  *   the psbt calling combine will always have precedence when a conflict occurs.
- *   Combine checks if the internal bitcoin transaction is the same, so be sure that
+ *   Combine checks if the internal Groestlcoin transaction is the same, so be sure that
  *   all sequences, version, locktime, etc. are the same before combining.
  *
  * Input Finalizer: This role is fairly important. Not only does it need to construct
@@ -929,7 +929,7 @@ export class Psbt {
 const transactionFromBuffer = buffer => new PsbtTransaction(buffer);
 /**
  * This class implements the Transaction interface from bip174 library.
- * It contains a bitcoinjs-lib Transaction object.
+ * It contains a groestlcoinjs-lib Transaction object.
  */
 class PsbtTransaction {
   tx;

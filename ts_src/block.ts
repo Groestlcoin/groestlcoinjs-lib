@@ -156,7 +156,7 @@ export class Block {
   }
 
   getHash(): Uint8Array {
-    return bcrypto.hash256(this.toBuffer(true));
+    return bcrypto.groestl(this.toBuffer(true));
   }
 
   getId(): string {

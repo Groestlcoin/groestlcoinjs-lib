@@ -1,7 +1,7 @@
 /**
- * This module defines the network configurations for Bitcoin and its variants, including message prefixes,
+ * This module defines the network configurations for Groestlcoin and its variants, including message prefixes,
  * Bech32 address format, BIP32 key derivation prefixes, and other address-related configurations.
- * It supports Bitcoin, Bitcoin testnet, and Bitcoin regtest networks.
+ * It supports Groestlcoin, Groestlcoin testnet, and Groestlcoin regtest networks.
  *
  * Additional information on address prefixes can be found here:
  * - https://en.bitcoin.it/wiki/List_of_address_prefixes
@@ -23,19 +23,19 @@ interface Bip32 {
 }
 
 /**
- * Represents the Bitcoin network configuration.
+ * Represents the Groestlcoin network configuration.
  */
 export const bitcoin: Network = {
   /**
-   * The message prefix used for signing Bitcoin messages.
+   * The message prefix used for signing Groestlcoin messages.
    */
-  messagePrefix: '\x18Bitcoin Signed Message:\n',
+  messagePrefix: '\x1CGroestlCoin Signed Message:\n',
   /**
-   * The Bech32 prefix used for Bitcoin addresses.
+   * The Bech32 prefix used for Groestlcoin addresses.
    */
-  bech32: 'bc',
+  bech32: 'grs',
   /**
-   * The BIP32 key prefixes for Bitcoin.
+   * The BIP32 key prefixes for Groestlcoin.
    */
   bip32: {
     /**
@@ -48,15 +48,15 @@ export const bitcoin: Network = {
     private: 0x0488ade4,
   },
   /**
-   * The prefix for Bitcoin public key hashes.
+   * The prefix for Groestlcoin public key hashes.
    */
-  pubKeyHash: 0x00,
+  pubKeyHash: 0x24,
   /**
-   * The prefix for Bitcoin script hashes.
+   * The prefix for Groestlcoin script hashes.
    */
   scriptHash: 0x05,
   /**
-   * The prefix for Bitcoin Wallet Import Format (WIF) private keys.
+   * The prefix for Groestlcoin Wallet Import Format (WIF) private keys.
    */
   wif: 0x80,
 };
@@ -64,8 +64,8 @@ export const bitcoin: Network = {
  * Represents the regtest network configuration.
  */
 export const regtest: Network = {
-  messagePrefix: '\x18Bitcoin Signed Message:\n',
-  bech32: 'bcrt',
+  messagePrefix: '\x1CGroestlCoin Signed Message:\n',
+  bech32: 'grsrt',
   bip32: {
     public: 0x043587cf,
     private: 0x04358394,
@@ -78,8 +78,8 @@ export const regtest: Network = {
  * Represents the testnet network configuration.
  */
 export const testnet: Network = {
-  messagePrefix: '\x18Bitcoin Signed Message:\n',
-  bech32: 'tb',
+  messagePrefix: '\x1CGroestlCoin Signed Message:\n',
+  bech32: 'tgrs',
   bip32: {
     public: 0x043587cf,
     private: 0x04358394,

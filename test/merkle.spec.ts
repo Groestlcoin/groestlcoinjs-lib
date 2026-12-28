@@ -1,7 +1,7 @@
 import * as assert from 'assert';
 import { describe, it } from 'mocha';
-import { crypto as bcrypto } from 'bitcoinjs-lib';
-import { fastMerkleRoot } from 'bitcoinjs-lib/src/merkle';
+import { crypto as bcrypto } from 'groestlcoinjs-lib';
+import { fastMerkleRoot } from 'groestlcoinjs-lib/src/merkle';
 
 describe('fastMerkleRoot', () => {
   [

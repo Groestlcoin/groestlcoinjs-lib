@@ -1,7 +1,7 @@
 /**
- * This module defines the network configurations for Bitcoin and its variants, including message prefixes,
+ * This module defines the network configurations for Groestlcoin and its variants, including message prefixes,
  * Bech32 address format, BIP32 key derivation prefixes, and other address-related configurations.
- * It supports Bitcoin, Bitcoin testnet, and Bitcoin regtest networks.
+ * It supports Groestlcoin, Groestlcoin testnet, and Groestlcoin regtest networks.
  *
  * Additional information on address prefixes can be found here:
  * - https://en.bitcoin.it/wiki/List_of_address_prefixes
@@ -21,7 +21,7 @@ interface Bip32 {
     private: number;
 }
 /**
- * Represents the Bitcoin network configuration.
+ * Represents the Groestlcoin network configuration.
  */
 export declare const bitcoin: Network;
 /**

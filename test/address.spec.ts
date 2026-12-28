@@ -1,47 +1,34 @@
 import * as assert from 'assert';
 import { describe, it } from 'mocha';
 import * as ecc from 'tiny-secp256k1';
-import { address as baddress } from 'bitcoinjs-lib';
-import { script as bscript } from 'bitcoinjs-lib';
+import { address as baddress } from 'groestlcoinjs-lib';
+import { script as bscript } from 'groestlcoinjs-lib';
 import fixtures from './fixtures/address.json';
 import * as tools from 'uint8array-tools';
-import { networks } from 'bitcoinjs-lib';
+import { networks } from 'groestlcoinjs-lib';
 
-import { initEccLib } from 'bitcoinjs-lib';
+import { initEccLib } from 'groestlcoinjs-lib';
 
-const NETWORKS: Record<string, networks.Network> = {
-  ...networks,
-  litecoin: {
-    messagePrefix: '\x19Litecoin Signed Message:\n',
-    bech32: 'ltc',
-    bip32: {
-      public: 0x019da462,
-      private: 0x019d9cfe,
-    },
-    pubKeyHash: 0x30,
-    scriptHash: 0x32,
-    wif: 0xb0,
-  } as networks.Network,
-};
+const NETWORKS: Record<string, networks.Network> = { ...networks };
 
 describe('address', () => {
-  describe('fromBase58Check', () => {
+  describe('fromBase58GrsCheck', () => {
     fixtures.standard.forEach(f => {
       if (!f.base58check) return;
 
       it('decodes ' + f.base58check, () => {
-        const decode = baddress.fromBase58Check(f.base58check);
+        const decode = baddress.fromBase58GrsCheck(f.base58check);
 
         assert.strictEqual(decode.version, f.version);
         assert.strictEqual(tools.toHex(decode.hash), f.hash);
       });
     });
 
-    fixtures.invalid.fromBase58Check.forEach(f => {
+    fixtures.invalid.fromBase58GrsCheck.forEach(f => {
       it('throws on ' + f.exception, () => {
         assert.throws(
           () => {
-            baddress.fromBase58Check(f.address);
+            baddress.fromBase58GrsCheck(f.address);
           },
           new RegExp(f.address + ' ' + f.exception),
         );
@@ -93,12 +80,12 @@ describe('address', () => {
     });
   });
 
-  describe('toBase58Check', () => {
+  describe('toBase58GrsCheck', () => {
     fixtures.standard.forEach(f => {
       if (!f.base58check) return;
 
       it('encodes ' + f.hash + ' (' + f.network + ')', () => {
-        const address = baddress.toBase58Check(
+        const address = baddress.toBase58GrsCheck(
           Buffer.from(f.hash, 'hex'),
           f.version,
         );

@@ -4,10 +4,10 @@
  *
  * @packageDocumentation
  */
-import { ripemd160 } from '@noble/hashes/ripemd160';
-import { sha256 } from '@noble/hashes/sha256';
-export { ripemd160, sha256 };
-export { sha1 } from '@noble/hashes/sha1';
+import { ripemd160 } from 'hashes-grs/ripemd160';
+import { sha256 } from 'hashes-grs/sha256';
+import { sha1 } from 'hashes-grs/sha1';
+export { ripemd160, sha256, sha1 };
 /**
  * Computes the HASH160 (RIPEMD-160 after SHA-256) of the given buffer.
  *
@@ -22,13 +22,20 @@ export declare function hash160(buffer: Uint8Array): Uint8Array;
  * @returns The double SHA-256 hash of the input buffer.
  */
 export declare function hash256(buffer: Uint8Array): Uint8Array;
+/**
+ * Computes the Groestl-512/256 hash of the given buffer.
+ *
+ * @param buffer - The input data to be hashed.
+ * @returns The Groestl-512/256 hash of the input buffer.
+ */
+export declare function groestl(buffer: Uint8Array): Uint8Array;
 export declare const TAGS: readonly ["BIP0340/challenge", "BIP0340/aux", "BIP0340/nonce", "TapLeaf", "TapBranch", "TapSighash", "TapTweak", "KeyAgg list", "KeyAgg coefficient"];
 export type TaggedHashPrefix = (typeof TAGS)[number];
 type TaggedHashPrefixes = {
     [key in TaggedHashPrefix]: Uint8Array;
 };
 /**
- * A collection of tagged hash prefixes used in various BIP (Bitcoin Improvement Proposals)
+ * A collection of tagged hash prefixes used in various BIPs
  * and Taproot-related operations. Each prefix is represented as a `Uint8Array`.
  *
  * @constant

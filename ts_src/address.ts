@@ -1,7 +1,7 @@
 /**
- * bitcoin address decode and encode tools, include base58、bech32 and output script
+ * Groestlcoin address decode and encode tools, include base58、bech32 and output script
  *
- * networks support bitcoin、bitcoin testnet and bitcoin regtest
+ * networks support Groestlcoin、Groestlcoin testnet and Groestlcoin regtest
  *
  * addresses support P2PKH、P2SH、P2WPKH、P2WSH、P2TR and so on
  *
@@ -13,12 +13,12 @@ import * as payments from './payments/index.js';
 import * as bscript from './script.js';
 import { Hash160bitSchema, UInt8Schema } from './types.js';
 import { bech32, bech32m } from 'bech32';
-import bs58check from 'bs58check';
+import bs58grscheck from 'bs58grscheck';
 import * as tools from 'uint8array-tools';
 import * as v from 'valibot';
 
 /** base58check decode result */
-export interface Base58CheckResult {
+export interface Base58GrsCheckResult {
   /** address hash */
   hash: Uint8Array;
   /** address version: 0x00 for P2PKH, 0x05 for P2SH */
@@ -83,14 +83,14 @@ function _toFutureSegwitAddress(output: Uint8Array, network: Network): string {
 }
 
 /**
- * Decodes a base58check encoded Bitcoin address and returns the version and hash.
+ * Decodes a base58check encoded Groestlcoin address and returns the version and hash.
  *
- * @param address - The base58check encoded Bitcoin address to decode.
+ * @param address - The base58check encoded Groestlcoin address to decode.
  * @returns An object containing the version and hash of the decoded address.
  * @throws {TypeError} If the address is too short or too long.
  */
-export function fromBase58Check(address: string): Base58CheckResult {
-  const payload = bs58check.decode(address);
+export function fromBase58GrsCheck(address: string): Base58GrsCheckResult {
+  const payload = bs58grscheck.decode(address);
 
   // TODO: 4.0.0, move to "toOutputScript"
   if (payload.length < 21) throw new TypeError(address + ' is too short');
@@ -139,14 +139,14 @@ export function fromBech32(address: string): Bech32Result {
  * @param version - The version byte to be prepended to the encoded string.
  * @returns The Base58Check-encoded string.
  */
-export function toBase58Check(hash: Uint8Array, version: number): string {
+export function toBase58GrsCheck(hash: Uint8Array, version: number): string {
   v.parse(v.tuple([Hash160bitSchema, UInt8Schema]), [hash, version]);
 
   const payload = new Uint8Array(21);
   tools.writeUInt8(payload, 0, version);
   payload.set(hash, 1);
 
-  return bs58check.encode(payload);
+  return bs58grscheck.encode(payload);
 }
 
 /**
@@ -170,10 +170,10 @@ export function toBech32(
 }
 
 /**
- * Converts an output script to a Bitcoin address.
+ * Converts an output script to a Groestlcoin address.
  * @param output - The output script as a Buffer.
- * @param network - The Bitcoin network (optional).
- * @returns The Bitcoin address corresponding to the output script.
+ * @param network - The Groestlcoin network (optional).
+ * @returns The Groestlcoin address corresponding to the output script.
  * @throws If the output script has no matching address.
  */
 export function fromOutputScript(
@@ -206,19 +206,19 @@ export function fromOutputScript(
 }
 
 /**
- * Converts a Bitcoin address to its corresponding output script.
- * @param address - The Bitcoin address to convert.
- * @param network - The Bitcoin network to use. Defaults to the Bitcoin network.
+ * Converts a Groestlcoin address to its corresponding output script.
+ * @param address - The Groestlcoin address to convert.
+ * @param network - The Groestlcoin network to use. Defaults to the Groestlcoin network.
  * @returns The corresponding output script as a Buffer.
  * @throws If the address has an invalid prefix or no matching script.
  */
 export function toOutputScript(address: string, network?: Network): Uint8Array {
   network = network || networks.bitcoin;
 
-  let decodeBase58: Base58CheckResult | undefined;
+  let decodeBase58: Base58GrsCheckResult | undefined;
   let decodeBech32: Bech32Result | undefined;
   try {
-    decodeBase58 = fromBase58Check(address);
+    decodeBase58 = fromBase58GrsCheck(address);
   } catch (e) {}
 
   if (decodeBase58) {

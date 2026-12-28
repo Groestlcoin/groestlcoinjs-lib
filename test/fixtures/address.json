@@ -2,183 +2,158 @@
   "standard": [
     {
       "network": "bitcoin",
-      "version": 0,
+      "version": 36,
       "hash": "751e76e8199196d454941c45d1b3a323f1433bd6",
-      "base58check": "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",
+      "base58check": "Ffqz14cyvZYJavD76t6oHNDJnGiWcZMVxR",
       "script": "OP_DUP OP_HASH160 751e76e8199196d454941c45d1b3a323f1433bd6 OP_EQUALVERIFY OP_CHECKSIG"
     },
     {
       "network": "bitcoin",
       "version": 5,
       "hash": "cd7b44d0b03f2d026d1e586d7ae18903b0d385f6",
-      "base58check": "3LRW7jeCvQCRdPF8S3yUCfRAx4eqXFmdcr",
+      "base58check": "3LRW7jeCvQCRdPF8S3yUCfRAx4eqS1HUYL",
       "script": "OP_HASH160 cd7b44d0b03f2d026d1e586d7ae18903b0d385f6 OP_EQUAL"
-    },
-    {
-      "network": "litecoin",
-      "version": 50,
-      "hash": "332bdfb31f688c0be0137c7c038a6d0fea0de0b6",
-      "base58check": "MCZjFcwYJwwYqXAbd3bbnxaCVGs81cp43Z",
-      "script": "OP_HASH160 332bdfb31f688c0be0137c7c038a6d0fea0de0b6 OP_EQUAL"
-    },
-    {
-      "network": "litecoin",
-      "version": 48,
-      "hash": "6ac624143d19a3c91d2ac5605f0aebdfeac5b826",
-      "base58check": "LUxXFcwXFPpRZdMv4aYu6bDwPdC2skQ5YW",
-      "script": "OP_DUP OP_HASH160 6ac624143d19a3c91d2ac5605f0aebdfeac5b826 OP_EQUALVERIFY OP_CHECKSIG"
     },
     {
       "network": "testnet",
       "version": 111,
       "hash": "751e76e8199196d454941c45d1b3a323f1433bd6",
-      "base58check": "mrCDrCybB6J1vRfbwM5hemdJz73FwDBC8r",
+      "base58check": "mrCDrCybB6J1vRfbwM5hemdJz73FuCDVWf",
       "script": "OP_DUP OP_HASH160 751e76e8199196d454941c45d1b3a323f1433bd6 OP_EQUALVERIFY OP_CHECKSIG"
     },
     {
       "network": "testnet",
       "version": 196,
       "hash": "cd7b44d0b03f2d026d1e586d7ae18903b0d385f6",
-      "base58check": "2NByiBUaEXrhmqAsg7BbLpcQSAQs1EDwt5w",
+      "base58check": "2NByiBUaEXrhmqAsg7BbLpcQSAQs1JH1pzF",
       "script": "OP_HASH160 cd7b44d0b03f2d026d1e586d7ae18903b0d385f6 OP_EQUAL"
     },
     {
       "network": "bitcoin",
       "version": 0,
-      "bech32": "BC1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KV8F3T4",
+      "bech32": "grs1qw508d6qejxtdg4y5r3zarvary0c5xw7k3k4sj5",
       "data": "751e76e8199196d454941c45d1b3a323f1433bd6",
       "script": "OP_0 751e76e8199196d454941c45d1b3a323f1433bd6"
-
     },
     {
       "network": "testnet",
       "version": 0,
-      "bech32": "tb1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3q0sl5k7",
+      "bech32": "tgrs1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3quvjfuq",
       "data": "1863143c14c5166804bd19203356da136c985678cd4d27a1b8c6329604903262",
       "script": "OP_0 1863143c14c5166804bd19203356da136c985678cd4d27a1b8c6329604903262"
     },
     {
       "network": "testnet",
       "version": 0,
-      "bech32": "tb1qqqqqp399et2xygdj5xreqhjjvcmzhxw4aywxecjdzew6hylgvsesrxh6hy",
+      "bech32": "tgrs1qqqqqp399et2xygdj5xreqhjjvcmzhxw4aywxecjdzew6hylgvsess668a6",
       "data": "000000c4a5cad46221b2a187905e5266362b99d5e91c6ce24d165dab93e86433",
       "script": "OP_0 000000c4a5cad46221b2a187905e5266362b99d5e91c6ce24d165dab93e86433"
     },
     {
       "network": "regtest",
       "version": 0,
-      "bech32": "bcrt1qjh3dnrafy8f2zszh5sdqn6c3ycfljh930yza9nt72v30dkw8mlvscn82zx",
+      "bech32": "grsrt1qjh3dnrafy8f2zszh5sdqn6c3ycfljh930yza9nt72v30dkw8mlvs37yq0d",
       "data": "95e2d98fa921d2a14057a41a09eb112613f95cb17905d2cd7e5322f6d9c7dfd9",
       "script": "OP_0 95e2d98fa921d2a14057a41a09eb112613f95cb17905d2cd7e5322f6d9c7dfd9"
     },
     {
       "network": "regtest",
       "version": 0,
-      "bech32": "bcrt1qqqqqqqqqqqqqqahrwf6d62emdxmpq8gu3xe9au9fjwc9sxxn4k2qujfh7u",
+      "bech32": "grsrt1qqqqqqqqqqqqqqahrwf6d62emdxmpq8gu3xe9au9fjwc9sxxn4k2q4l2anh",
       "data": "000000000000000076e37274dd2b3b69b6101d1c89b25ef0a993b05818d3ad94",
       "script": "OP_0 000000000000000076e37274dd2b3b69b6101d1c89b25ef0a993b05818d3ad94"
     },
     {
       "network": "bitcoin",
-      "bech32": "bc1p3efq8ujsj0qr5xvms7mv89p8cz0crqdtuxe9ms6grqgxc9sgsntslthf6w",
+      "bech32": "grs1p3efq8ujsj0qr5xvms7mv89p8cz0crqdtuxe9ms6grqgxc9sgsntsssg942",
       "version": 1,
       "data": "8e5203f25093c03a199b87b6c39427c09f8181abe1b25dc34818106c160884d7",
       "script": "OP_1 8e5203f25093c03a199b87b6c39427c09f8181abe1b25dc34818106c160884d7"
     },
     {
       "network": "bitcoin",
-      "bech32": "BC1SW50QGDZ25J",
+      "bech32": "grs1sw50qua74jp",
       "version": 16,
       "data": "751e",
       "script": "OP_16 751e"
     },
     {
       "network": "bitcoin",
-      "bech32": "bc1zw508d6qejxtdg4y5r3zarvaryvaxxpcs",
+      "bech32": "grs1zw508d6qejxtdg4y5r3zarvaryv8vlr2l",
       "version": 2,
       "data": "751e76e8199196d454941c45d1b3a323",
-      "script": "OP_2 751e76e8199196d454941c45d1b3a323" 
+      "script": "OP_2 751e76e8199196d454941c45d1b3a323"
     },
     {
       "network": "testnet",
-      "bech32": "tb1pqqqqp399et2xygdj5xreqhjjvcmzhxw4aywxecjdzew6hylgvsesf3hn0c",
+      "bech32": "tgrs1pqqqqp399et2xygdj5xreqhjjvcmzhxw4aywxecjdzew6hylgvses6d6w9x",
       "version": 1,
       "data": "000000c4a5cad46221b2a187905e5266362b99d5e91c6ce24d165dab93e86433",
-      "script": "OP_1 000000c4a5cad46221b2a187905e5266362b99d5e91c6ce24d165dab93e86433" 
+      "script": "OP_1 000000c4a5cad46221b2a187905e5266362b99d5e91c6ce24d165dab93e86433"
     },
     {
       "network": "bitcoin",
-      "bech32": "bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqzk5jj0",
+      "bech32": "grs1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqddt7at",
       "version": 1,
       "data": "79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798",
-      "script": "OP_1 79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798" 
+      "script": "OP_1 79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798"
     }
   ],
   "bech32": [
     {
-      "address": "tb1qqqqqp399et2xygdj5xreqhjjvcmzhxw4aywxecjdzew6hylgvsesrxh6hy",
+      "address": "tgrs1qqqqqp399et2xygdj5xreqhjjvcmzhxw4aywxecjdzew6hylgvsess668a6",
       "version": 0,
-      "prefix": "tb",
+      "prefix": "tgrs",
       "data": "000000c4a5cad46221b2a187905e5266362b99d5e91c6ce24d165dab93e86433"
     },
     {
-      "address": "bc1p3efq8ujsj0qr5xvms7mv89p8cz0crqdtuxe9ms6grqgxc9sgsntslthf6w",
+      "address": "grs1p3efq8ujsj0qr5xvms7mv89p8cz0crqdtuxe9ms6grqgxc9sgsntsssg942",
       "version": 1,
-      "prefix": "bc",
+      "prefix": "grs",
       "data": "8e5203f25093c03a199b87b6c39427c09f8181abe1b25dc34818106c160884d7"
     },
     {
-      "address": "bc1zw508d6qejxtdg4y5r3zarvaryvaxxpcs",
+      "address": "grs1zw508d6qejxtdg4y5r3zarvaryv8vlr2l",
       "version": 2,
-      "prefix": "bc",
+      "prefix": "grs",
       "data": "751e76e8199196d454941c45d1b3a323"
     },
     {
-      "address": "BC1SW50QGDZ25J",
+      "address": "grs1sw50qua74jp",
       "version": 16,
-      "prefix": "bc",
+      "prefix": "grs",
       "data": "751e"
     }
   ],
   "invalid": {
     "bech32": [
       {
-        "address": "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t5",
+        "address": "grs1qw508d6qejxtdg4y5r3zarvary0c5xw7k3k4sjq",
         "exception": "Invalid checksum"
       },
       {
-        "address": "tb1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3q0sL5k7",
+        "address": "GRS1qw508d6qejxtdg4y5r3zarvary0c5xw7k3k4sj5",
         "exception": "Mixed-case string"
       },
       {
-        "address": "tb1pw508d6qejxtdg4y5r3zarquvzkan",
+        "address": "tgrs1pw508d6qejxtdg4y5r3zarqjydf5k",
         "exception": "Excess padding"
       },
       {
-        "address": "bc1zw508d6qejxtdg4y5r3zarvaryvq37eag7",
+        "address": "grs1zw508d6qejxtdg4y5r3zarvaryvqrhkcla",
         "exception": "Excess padding"
       },
       {
-        "address": "tb1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3pjxtptv",
+        "address": "tgrs1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3pp6xupj",
         "exception": "Non-zero padding"
       },
       {
-        "address": "bc1zw508d6qejxtdg4y5r3zarvaryvqyzf3du",
+        "address": "grs1zw508d6qejxtdg4y5r3zarvaryvqktx56l",
         "exception": "uses wrong encoding"
       },
       {
-        "address": "bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqh2y7hd",
+        "address": "grs1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqc3mjcf",
         "exception": "uses wrong encoding"
-      }
-    ],
-    "fromBase58Check": [
-      {
-        "address": "7SeEnXWPaCCALbVrTnszCVGfRU8cGfx",
-        "exception": "is too short"
-      },
-      {
-        "address": "j9ywUkWg2fTQrouxxh5rSZhRvrjMkEUfuiKe",
-        "exception": "is too long"
       }
     ],
     "fromOutputScript": [
@@ -219,111 +194,121 @@
     "toOutputScript": [
       {
         "exception": "has no matching Script",
-        "address": "24kPZCmVgzfkpGdXExy56234MRHrsqQxNWE"
+        "address": "24kPZCmVgzfkpGdXExy56234MRHrsrbnvqK"
       },
       {
         "exception": "has an invalid prefix",
-        "address": "BC1SW50QGDZ25J",
+        "address": "grs1sw50qua74jp",
         "network": {
           "bech32": "foo"
         }
       },
       {
         "exception": "has no matching Script",
-        "address": "bc1rw5uspcuh"
+        "address": "grs1rw5v4pps9"
       },
       {
         "exception": "has no matching Script",
-        "address": "bc10w508d6qejxtdg4y5r3zarvary0c5xw7kw508d6qejxtdg4y5r3zarvary0c5xw7kw5rljs90"
+        "address": "grs10w508d6qejxtdg4y5r3zarvary0c5xw7kw508d6qejxtdg4y5r3zarvary0c5xw7kw5m5pmg5"
       },
       {
         "exception": "has no matching Script",
-        "address": "BC13W508D6QEJXTDG4Y5R3ZARVARY0C5XW7KN40WF2"
+        "address": "grs13w508d6qejxtdg4y5r3zarvary0c5xw7kwyn0st"
       },
       {
         "exception": "has no matching Script",
-        "address": "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t5"
+        "address": "grs1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t5"
       },
       {
         "exception": "has no matching Script",
-        "address": "bc1qqqqqqqqqqv9qus"
+        "address": "grs1qqqqqqqqqfcc6my"
       },
       {
         "address": "tc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vq5zuyut",
         "exception": "has an invalid prefix"
       },
       {
-        "address": "bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqh2y7hd",
+        "address": "grs1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqc3mjcf",
         "exception": "has no matching Script"
       },
       {
-        "address": "tb1z0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqglt7rf",
+        "address": "tgrs1z0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqmrxrfh",
         "exception": "has no matching Script",
         "network": {
-          "bech32": "tb"
+          "bech32": "tgrs"
         }
       },
       {
-        "address": "BC1S0XLXVLHEMJA6C4DQV22UAPCTQUPFHLXM9H8Z3K2E72Q4K9HCZ7VQ54WELL",
+        "address": "grs1s0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqmw34sm",
         "exception": "has no matching Script"
       },
       {
-        "address": "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kemeawh",
+        "address": "grs1qw508d6qejxtdg4y5r3zarvary0c5xw7ky29uhk",
         "exception": "has no matching Script"
       },
       {
-        "address": "tb1q0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vq24jc47",
+        "address": "tgrs1q0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqefl9lq",
         "exception": "has no matching Script",
         "network": {
-          "bech32": "tb"
+          "bech32": "tgrs"
         }
       },
       {
-        "address": "bc1p38j9r5y49hruaue7wxjce0updqjuyyx0kh56v8s25huc6995vvpql3jow4",
+        "address": "grs1p38j9r5y49hruaue7wxjce0updqjuyyx0kh56v8s25huc6995vvpql3jow4",
         "exception": "has no matching Script"
       },
       {
-        "address": "BC130XLXVLHEMJA6C4DQV22UAPCTQUPFHLXM9H8Z3K2E72Q4K9HCZ7VQ7ZWS8R",
+        "address": "grs130xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vq3e3ug8",
         "exception": "has no matching Script"
       },
       {
-        "address": "bc1pw5dgrnzv",
+        "address": "grs1pw5adr2w7",
         "exception": "has no matching Script"
       },
       {
-        "address": "bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7v8n0nx0muaewav253zgeav",
+        "address": "grs1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7v8n0nx0muaewav25ffmjsh",
         "exception": "has no matching Script"
       },
       {
-        "address": "BC1QR508D6QEJXTDG4Y5R3ZARVARYV98GJ9P",
+        "address": "grs1qr508d6qejxtdg4y5r3zarvaryvld3shw",
         "exception": "has no matching Script"
       },
       {
-        "address": "tb1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vq47Zagq",
+        "address": "tgrs1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vq47Zagq",
         "exception": "has no matching Script",
         "network": {
-          "bech32": "tb"
+          "bech32": "tgrs"
         }
       },
       {
-        "address": "bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7v07qwwzcrf",
+        "address": "grs1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7v07qnmn95n",
         "exception": "has no matching Script"
       },
       {
-        "address": "tb1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vpggkg4j",
+        "address": "tgrs1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vpm5m4lv",
         "exception": "has no matching Script"
       },
       {
-        "address": "bc1gmk9yu",
+        "address": "grs1u6eyss",
         "exception": "has no matching Script"
       },
       {
-        "address": "bc1pw508d6qejxtdg4y5r3zarvary0c5xw7kw508d6qejxtdg4y5r3zarvary0c5xw7kw55h884v",
+        "address": "grs1pw508d6qejxtdg4y5r3zarvary0c5xw7kw508d6qejxtdg4y5r3zarvary0c5xw7kw5vu5vch",
         "exception": "has no matching Script"
       },
       {
-        "address": "bc1pllllllllllllllllllllllllllllllllllllllllllllallllshsdfvw2y",
+        "address": "grs1pllllllllllllllllllllllllllllllllllllllllllllallllshszjnz9q",
         "paymentException": "TypeError: Invalid pubkey for p2tr"
+      }
+    ],
+    "fromBase58GrsCheck": [
+      {
+        "address": "2ZEw5Hcv1hTb6YUQJ69y1V7uhcoCWEtKB",
+        "exception": "is too short"
+      },
+      {
+        "address": "XK2DYnVZLwCDSdngxLFKaaofGhcG3Lsq6EE",
+        "exception": "is too long"
       }
     ]
   }

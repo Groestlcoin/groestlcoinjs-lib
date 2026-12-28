@@ -8,7 +8,7 @@ export { varuint };
 export declare function reverseBuffer(buffer: Uint8Array): Uint8Array;
 export declare function cloneBuffer(buffer: Uint8Array): Uint8Array;
 /**
- * Helper class for serialization of bitcoin data types into a pre-allocated buffer.
+ * Helper class for serialization of Groestlcoin data types into a pre-allocated buffer.
  */
 export declare class BufferWriter {
     buffer: Uint8Array;
@@ -27,7 +27,7 @@ export declare class BufferWriter {
     end(): Uint8Array;
 }
 /**
- * Helper class for reading of bitcoin data types from a buffer.
+ * Helper class for reading of Groestlcoin data types from a buffer.
  */
 export declare class BufferReader {
     buffer: Uint8Array;

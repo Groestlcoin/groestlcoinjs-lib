@@ -3,7 +3,7 @@ import * as payments from './payments/index.js';
 import * as bscript from './script.js';
 import { Hash160bitSchema, UInt8Schema } from './types.js';
 import { bech32, bech32m } from 'bech32';
-import bs58check from 'bs58check';
+import bs58grscheck from 'bs58grscheck';
 import * as tools from 'uint8array-tools';
 import * as v from 'valibot';
 const FUTURE_SEGWIT_MAX_SIZE = 40;
@@ -46,14 +46,14 @@ function _toFutureSegwitAddress(output, network) {
   return toBech32(data, version, network.bech32);
 }
 /**
- * Decodes a base58check encoded Bitcoin address and returns the version and hash.
+ * Decodes a base58check encoded Groestlcoin address and returns the version and hash.
  *
- * @param address - The base58check encoded Bitcoin address to decode.
+ * @param address - The base58check encoded Groestlcoin address to decode.
  * @returns An object containing the version and hash of the decoded address.
  * @throws {TypeError} If the address is too short or too long.
  */
-export function fromBase58Check(address) {
-  const payload = bs58check.decode(address);
+export function fromBase58GrsCheck(address) {
+  const payload = bs58grscheck.decode(address);
   // TODO: 4.0.0, move to "toOutputScript"
   if (payload.length < 21) throw new TypeError(address + ' is too short');
   if (payload.length > 21) throw new TypeError(address + ' is too long');
@@ -94,12 +94,12 @@ export function fromBech32(address) {
  * @param version - The version byte to be prepended to the encoded string.
  * @returns The Base58Check-encoded string.
  */
-export function toBase58Check(hash, version) {
+export function toBase58GrsCheck(hash, version) {
   v.parse(v.tuple([Hash160bitSchema, UInt8Schema]), [hash, version]);
   const payload = new Uint8Array(21);
   tools.writeUInt8(payload, 0, version);
   payload.set(hash, 1);
-  return bs58check.encode(payload);
+  return bs58grscheck.encode(payload);
 }
 /**
  * Converts a buffer to a Bech32 or Bech32m encoded string.
@@ -116,10 +116,10 @@ export function toBech32(data, version, prefix) {
     : bech32m.encode(prefix, words);
 }
 /**
- * Converts an output script to a Bitcoin address.
+ * Converts an output script to a Groestlcoin address.
  * @param output - The output script as a Buffer.
- * @param network - The Bitcoin network (optional).
- * @returns The Bitcoin address corresponding to the output script.
+ * @param network - The Groestlcoin network (optional).
+ * @returns The Groestlcoin address corresponding to the output script.
  * @throws If the output script has no matching address.
  */
 export function fromOutputScript(output, network) {
@@ -146,9 +146,9 @@ export function fromOutputScript(output, network) {
   throw new Error(bscript.toASM(output) + ' has no matching Address');
 }
 /**
- * Converts a Bitcoin address to its corresponding output script.
- * @param address - The Bitcoin address to convert.
- * @param network - The Bitcoin network to use. Defaults to the Bitcoin network.
+ * Converts a Groestlcoin address to its corresponding output script.
+ * @param address - The Groestlcoin address to convert.
+ * @param network - The Groestlcoin network to use. Defaults to the Groestlcoin network.
  * @returns The corresponding output script as a Buffer.
  * @throws If the address has an invalid prefix or no matching script.
  */
@@ -157,7 +157,7 @@ export function toOutputScript(address, network) {
   let decodeBase58;
   let decodeBech32;
   try {
-    decodeBase58 = fromBase58Check(address);
+    decodeBase58 = fromBase58GrsCheck(address);
   } catch (e) {}
   if (decodeBase58) {
     if (decodeBase58.version === network.pubKeyHash)

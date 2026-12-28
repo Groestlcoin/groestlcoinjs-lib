@@ -5,7 +5,7 @@ import {
   varuint,
 } from './bufferutils.js';
 import * as bcrypto from './crypto.js';
-import { sha256 } from '@noble/hashes/sha256';
+import { sha256 } from 'hashes-grs/sha256';
 import * as bscript from './script.js';
 import { OPS as opcodes } from './script.js';
 import * as types from './types.js';
@@ -61,7 +61,7 @@ export interface Input {
 }
 
 /**
- * Represents a Bitcoin transaction.
+ * Represents a Groestlcoin transaction.
  */
 export class Transaction {
   static readonly DEFAULT_SEQUENCE = 0xffffffff;
@@ -273,7 +273,7 @@ export class Transaction {
   /**
    * Hash transaction for signing a specific input.
    *
-   * Bitcoin uses a different hash for each signed transaction input.
+   * Groestlcoin uses a different hash for each signed transaction input.
    * This method copies the transaction, makes the necessary changes based on the
    * hashType, and then hashes the result.
    * This hash can then be used to sign the provided transaction input.
@@ -352,7 +352,7 @@ export class Transaction {
     tools.writeInt32(buffer, buffer.length - 4, hashType, 'LE');
     txTmp.__toBuffer(buffer, 0, false);
 
-    return bcrypto.hash256(buffer);
+    return bcrypto.sha256(buffer);
   }
 
   hashForWitnessV1(
@@ -541,7 +541,7 @@ export class Transaction {
         bufferWriter.writeUInt32(txIn.index);
       });
 
-      hashPrevouts = bcrypto.hash256(tbuffer);
+      hashPrevouts = bcrypto.sha256(tbuffer);
     }
 
     if (
@@ -556,7 +556,7 @@ export class Transaction {
         bufferWriter.writeUInt32(txIn.sequence);
       });
 
-      hashSequence = bcrypto.hash256(tbuffer);
+      hashSequence = bcrypto.sha256(tbuffer);
     }
 
     if (
@@ -575,7 +575,7 @@ export class Transaction {
         bufferWriter.writeVarSlice(out.script);
       });
 
-      hashOutputs = bcrypto.hash256(tbuffer);
+      hashOutputs = bcrypto.sha256(tbuffer);
     } else if (
       (hashType & 0x1f) === Transaction.SIGHASH_SINGLE &&
       inIndex < this.outs.length
@@ -587,7 +587,7 @@ export class Transaction {
       bufferWriter.writeInt64(output.value);
       bufferWriter.writeVarSlice(output.script);
 
-      hashOutputs = bcrypto.hash256(tbuffer);
+      hashOutputs = bcrypto.sha256(tbuffer);
     }
 
     tbuffer = new Uint8Array(156 + varSliceSize(prevOutScript));
@@ -605,13 +605,13 @@ export class Transaction {
     bufferWriter.writeSlice(hashOutputs);
     bufferWriter.writeUInt32(this.locktime);
     bufferWriter.writeUInt32(hashType);
-    return bcrypto.hash256(tbuffer);
+    return bcrypto.sha256(tbuffer);
   }
 
   getHash(forWitness?: boolean): Uint8Array {
     // wtxid for coinbase is always 32 bytes of 0x00
     if (forWitness && this.isCoinbase()) return new Uint8Array(32);
-    return bcrypto.hash256(this.__toBuffer(undefined, undefined, forWitness));
+    return bcrypto.sha256(this.__toBuffer(undefined, undefined, forWitness));
   }
 
   getId(): string {

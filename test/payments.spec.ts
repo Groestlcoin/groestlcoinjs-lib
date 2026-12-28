@@ -1,10 +1,10 @@
 import * as assert from 'assert';
 import * as ecc from 'tiny-secp256k1';
 import { describe, it, before, beforeEach } from 'mocha';
-import { PaymentCreator } from 'bitcoinjs-lib';
+import { PaymentCreator } from 'groestlcoinjs-lib';
 import * as u from './payments.utils.js';
-import { initEccLib } from 'bitcoinjs-lib';
-import { payments } from 'bitcoinjs-lib';
+import { initEccLib } from 'groestlcoinjs-lib';
+import { payments } from 'groestlcoinjs-lib';
 const {
   embed: p2data,
   p2ms,
@@ -125,7 +125,7 @@ testSuite.forEach(p => {
         });
         assert.strictEqual(
           actual.address,
-          '3MGbrbye4ttNUXM8WAvBFRKry4fkS9fjuw',
+          '3MGbrbye4ttNUXM8WAvBFRKry4fkSoXSpb',
         );
         assert.strictEqual(actual.name, 'p2sh-p2wsh-p2pk');
         assert.strictEqual(actual.redeem!.name, 'p2wsh-p2pk');

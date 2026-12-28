@@ -10,7 +10,7 @@ export interface Input {
     witness: Uint8Array[];
 }
 /**
- * Represents a Bitcoin transaction.
+ * Represents a Groestlcoin transaction.
  */
 export declare class Transaction {
     static readonly DEFAULT_SEQUENCE = 4294967295;
@@ -42,7 +42,7 @@ export declare class Transaction {
     /**
      * Hash transaction for signing a specific input.
      *
-     * Bitcoin uses a different hash for each signed transaction input.
+     * Groestlcoin uses a different hash for each signed transaction input.
      * This method copies the transaction, makes the necessary changes based on the
      * hashType, and then hashes the result.
      * This hash can then be used to sign the provided transaction input.

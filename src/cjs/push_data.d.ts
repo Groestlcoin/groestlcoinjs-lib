@@ -1,5 +1,5 @@
 /**
- * Calculates the encoding length of a number used for push data in Bitcoin transactions.
+ * Calculates the encoding length of a number used for push data in Groestlcoin transactions.
  * @param i The number to calculate the encoding length for.
  * @returns The encoding length of the number.
  */

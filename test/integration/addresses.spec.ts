@@ -1,8 +1,8 @@
 import * as assert from 'assert';
-import ECPairFactory from 'ecpair';
+import ECPairFactory from 'ecpairgrs';
 import * as ecc from 'tiny-secp256k1';
 import { describe, it } from 'mocha';
-import * as bitcoin from 'bitcoinjs-lib';
+import * as bitcoin from 'groestlcoinjs-lib';
 import { regtestUtils } from './_regtest.js';
 import { randomBytes } from 'crypto';
 
@@ -12,7 +12,7 @@ const TESTNET = bitcoin.networks.testnet;
 
 const rng = (size: number) => randomBytes(size);
 
-describe('bitcoinjs-lib (addresses)', () => {
+describe('groestlcoinjs-lib (addresses)', () => {
   it(
     'can generate a random address [and support the retrieval of ' +
       'transactions for that address (via 3PBP)]',
@@ -20,7 +20,7 @@ describe('bitcoinjs-lib (addresses)', () => {
       const keyPair = ECPair.makeRandom({ rng });
       const { address } = bitcoin.payments.p2pkh({ pubkey: keyPair.publicKey });
 
-      // bitcoin P2PKH addresses start with a '1'
+      // Groestlcoin P2PKH addresses start with a 'F'
       assert.strictEqual(address!.startsWith('1'), true);
 
       const result = await dhttp({
@@ -116,33 +116,10 @@ describe('bitcoinjs-lib (addresses)', () => {
       network: TESTNET,
     });
 
-    // bitcoin testnet P2PKH addresses start with a 'm' or 'n'
+    // Groestlcoin testnet P2PKH addresses start with a 'm' or 'n'
     assert.strictEqual(
       address!.startsWith('m') || address!.startsWith('n'),
       true,
     );
-  });
-
-  it('can generate a Litecoin address', () => {
-    // WARNING: although possible, bitcoinjs is NOT necessarily compatible with Litecoin
-    const LITECOIN = {
-      messagePrefix: '\x19Litecoin Signed Message:\n',
-      bech32: 'ltc',
-      bip32: {
-        public: 0x019da462,
-        private: 0x019d9cfe,
-      },
-      pubKeyHash: 0x30,
-      scriptHash: 0x32,
-      wif: 0xb0,
-    };
-
-    const keyPair = ECPair.makeRandom({ network: LITECOIN, rng });
-    const { address } = bitcoin.payments.p2pkh({
-      pubkey: keyPair.publicKey,
-      network: LITECOIN,
-    });
-
-    assert.strictEqual(address!.startsWith('L'), true);
   });
 });

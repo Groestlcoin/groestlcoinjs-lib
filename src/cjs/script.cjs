@@ -1,6 +1,6 @@
 'use strict';
 /**
- * Script tools module for working with Bitcoin scripts.
+ * Script tools module for working with Groestlcoin scripts.
  * Provides utilities such as decompiling, compiling, converting to/from ASM, stack manipulation,
  * and script validation functions.
  *
@@ -78,7 +78,7 @@ const tools = __importStar(require('uint8array-tools'));
 const v = __importStar(require('valibot'));
 /** Base opcode for OP_INT values. */
 const OP_INT_BASE = ops_js_1.OPS.OP_RESERVED; // OP_1 - 1
-/** Validation schema for a Bitcoin script stack. */
+/** Validation schema for a Groestlcoin script stack. */
 const StackSchema = v.array(v.union([v.instance(Uint8Array), v.number()]));
 /**
  * Determines if a value corresponds to an OP_INT opcode.

@@ -1,7 +1,7 @@
 /**
- * Provides functionality for creating and managing Bitcoin payment objects.
+ * Provides functionality for creating and managing Groestlcoin payment objects.
  *
- * This module supports multiple Bitcoin address types for payments, including:
+ * This module supports multiple Groestlcoin address types for payments, including:
  * - P2PKH (Pay-to-PubKey-Hash)
  * - P2SH (Pay-to-Script-Hash)
  * - P2WPKH (Pay-to-Witness-PubKey-Hash)

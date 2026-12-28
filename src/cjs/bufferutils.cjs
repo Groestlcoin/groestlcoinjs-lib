@@ -87,7 +87,7 @@ function cloneBuffer(buffer) {
   return clone;
 }
 /**
- * Helper class for serialization of bitcoin data types into a pre-allocated buffer.
+ * Helper class for serialization of Groestlcoin data types into a pre-allocated buffer.
  */
 class BufferWriter {
   buffer;
@@ -146,7 +146,7 @@ class BufferWriter {
 }
 exports.BufferWriter = BufferWriter;
 /**
- * Helper class for reading of bitcoin data types from a buffer.
+ * Helper class for reading of Groestlcoin data types from a buffer.
  */
 class BufferReader {
   buffer;

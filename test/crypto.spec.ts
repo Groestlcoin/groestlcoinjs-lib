@@ -1,28 +1,30 @@
 import * as assert from 'assert';
 import { describe, it } from 'mocha';
-import { crypto as bcrypto } from 'bitcoinjs-lib';
-import type { TaggedHashPrefix } from 'bitcoinjs-lib';
+import { crypto as bcrypto } from 'groestlcoinjs-lib';
+import type { TaggedHashPrefix } from 'groestlcoinjs-lib';
 import fixtures from './fixtures/crypto.json';
 import * as tools from 'uint8array-tools';
-import { TAGS, TAGGED_HASH_PREFIXES } from 'bitcoinjs-lib/src/crypto';
-import { sha256 } from '@noble/hashes/sha256';
+import { TAGS, TAGGED_HASH_PREFIXES } from 'groestlcoinjs-lib/src/crypto';
+import { sha256 } from 'hashes-grs/sha256';
 
 describe('crypto', () => {
-  ['hash160', 'hash256', 'ripemd160', 'sha1', 'sha256'].forEach(algorithm => {
-    describe(algorithm, () => {
-      fixtures.hashes.forEach(f => {
-        const fn = (bcrypto as any)[algorithm];
-        const expected = (f as any)[algorithm];
+  ['groestl', 'hash160', 'hash256', 'ripemd160', 'sha1', 'sha256'].forEach(
+    algorithm => {
+      describe(algorithm, () => {
+        fixtures.hashes.forEach(f => {
+          const fn = (bcrypto as any)[algorithm];
+          const expected = (f as any)[algorithm];
 
-        it('returns ' + expected + ' for ' + f.hex, () => {
-          const data = Buffer.from(f.hex, 'hex');
-          const actual = fn(data);
+          it('returns ' + expected + ' for ' + f.hex, () => {
+            const data = Buffer.from(f.hex, 'hex');
+            const actual = fn(data);
 
-          assert.strictEqual(tools.toHex(actual), expected);
+            assert.strictEqual(tools.toHex(actual), expected);
+          });
         });
       });
-    });
-  });
+    },
+  );
 
   describe('taggedHash', () => {
     fixtures.taggedHash.forEach(f => {

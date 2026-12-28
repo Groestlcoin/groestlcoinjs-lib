@@ -1,5 +1,5 @@
 /**
- * Script tools module for working with Bitcoin scripts.
+ * Script tools module for working with Groestlcoin scripts.
  * Provides utilities such as decompiling, compiling, converting to/from ASM, stack manipulation,
  * and script validation functions.
  *

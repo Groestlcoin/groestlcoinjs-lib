@@ -38,7 +38,7 @@ export function cloneBuffer(buffer) {
   return clone;
 }
 /**
- * Helper class for serialization of bitcoin data types into a pre-allocated buffer.
+ * Helper class for serialization of Groestlcoin data types into a pre-allocated buffer.
  */
 export class BufferWriter {
   buffer;
@@ -96,7 +96,7 @@ export class BufferWriter {
   }
 }
 /**
- * Helper class for reading of bitcoin data types from a buffer.
+ * Helper class for reading of Groestlcoin data types from a buffer.
  */
 export class BufferReader {
   buffer;

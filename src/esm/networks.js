@@ -1,17 +1,17 @@
 /**
- * Represents the Bitcoin network configuration.
+ * Represents the Groestlcoin network configuration.
  */
 export const bitcoin = {
   /**
-   * The message prefix used for signing Bitcoin messages.
+   * The message prefix used for signing Groestlcoin messages.
    */
-  messagePrefix: '\x18Bitcoin Signed Message:\n',
+  messagePrefix: '\x1CGroestlCoin Signed Message:\n',
   /**
-   * The Bech32 prefix used for Bitcoin addresses.
+   * The Bech32 prefix used for Groestlcoin addresses.
    */
-  bech32: 'bc',
+  bech32: 'grs',
   /**
-   * The BIP32 key prefixes for Bitcoin.
+   * The BIP32 key prefixes for Groestlcoin.
    */
   bip32: {
     /**
@@ -24,15 +24,15 @@ export const bitcoin = {
     private: 0x0488ade4,
   },
   /**
-   * The prefix for Bitcoin public key hashes.
+   * The prefix for Groestlcoin public key hashes.
    */
-  pubKeyHash: 0x00,
+  pubKeyHash: 0x24,
   /**
-   * The prefix for Bitcoin script hashes.
+   * The prefix for Groestlcoin script hashes.
    */
   scriptHash: 0x05,
   /**
-   * The prefix for Bitcoin Wallet Import Format (WIF) private keys.
+   * The prefix for Groestlcoin Wallet Import Format (WIF) private keys.
    */
   wif: 0x80,
 };
@@ -40,8 +40,8 @@ export const bitcoin = {
  * Represents the regtest network configuration.
  */
 export const regtest = {
-  messagePrefix: '\x18Bitcoin Signed Message:\n',
-  bech32: 'bcrt',
+  messagePrefix: '\x1CGroestlCoin Signed Message:\n',
+  bech32: 'grsrt',
   bip32: {
     public: 0x043587cf,
     private: 0x04358394,
@@ -54,8 +54,8 @@ export const regtest = {
  * Represents the testnet network configuration.
  */
 export const testnet = {
-  messagePrefix: '\x18Bitcoin Signed Message:\n',
-  bech32: 'tb',
+  messagePrefix: '\x1CGroestlCoin Signed Message:\n',
+  bech32: 'tgrs',
   bip32: {
     public: 0x043587cf,
     private: 0x04358394,

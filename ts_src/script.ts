@@ -1,5 +1,5 @@
 /**
- * Script tools module for working with Bitcoin scripts.
+ * Script tools module for working with Groestlcoin scripts.
  * Provides utilities such as decompiling, compiling, converting to/from ASM, stack manipulation,
  * and script validation functions.
  *
@@ -20,7 +20,7 @@ import * as v from 'valibot';
 const OP_INT_BASE = OPS.OP_RESERVED; // OP_1 - 1
 export { OPS };
 
-/** Validation schema for a Bitcoin script stack. */
+/** Validation schema for a Groestlcoin script stack. */
 const StackSchema = v.array(v.union([v.instance(Uint8Array), v.number()]));
 
 /**

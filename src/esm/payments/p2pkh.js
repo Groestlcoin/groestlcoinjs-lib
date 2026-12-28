@@ -8,7 +8,7 @@ import {
   BufferSchema,
 } from '../types.js';
 import * as lazy from './lazy.js';
-import bs58check from 'bs58check';
+import bs58grscheck from 'bs58grscheck';
 import * as tools from 'uint8array-tools';
 import * as v from 'valibot';
 const OPS = bscript.OPS;
@@ -41,7 +41,7 @@ export function p2pkh(a, opts) {
     a,
   );
   const _address = lazy.value(() => {
-    const payload = bs58check.decode(a.address);
+    const payload = bs58grscheck.decode(a.address);
     const version = tools.readUInt8(payload, 0);
     const hash = payload.slice(1);
     return { version, hash };
@@ -56,7 +56,7 @@ export function p2pkh(a, opts) {
     const payload = new Uint8Array(21);
     tools.writeUInt8(payload, 0, network.pubKeyHash);
     payload.set(o.hash, 1);
-    return bs58check.encode(payload);
+    return bs58grscheck.encode(payload);
   });
   lazy.prop(o, 'hash', () => {
     if (a.output) return a.output.slice(3, 23);

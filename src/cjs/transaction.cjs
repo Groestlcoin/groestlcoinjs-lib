@@ -47,7 +47,7 @@ Object.defineProperty(exports, '__esModule', { value: true });
 exports.Transaction = void 0;
 const bufferutils_js_1 = require('./bufferutils.cjs');
 const bcrypto = __importStar(require('./crypto.cjs'));
-const sha256_1 = require('@noble/hashes/sha256');
+const sha256_1 = require('hashes-grs/sha256');
 const bscript = __importStar(require('./script.cjs'));
 const script_js_1 = require('./script.cjs');
 const types = __importStar(require('./types.cjs'));
@@ -83,7 +83,7 @@ function isOutput(out) {
   return out.value !== undefined;
 }
 /**
- * Represents a Bitcoin transaction.
+ * Represents a Groestlcoin transaction.
  */
 class Transaction {
   static DEFAULT_SEQUENCE = 0xffffffff;
@@ -259,7 +259,7 @@ class Transaction {
   /**
    * Hash transaction for signing a specific input.
    *
-   * Bitcoin uses a different hash for each signed transaction input.
+   * Groestlcoin uses a different hash for each signed transaction input.
    * This method copies the transaction, makes the necessary changes based on the
    * hashType, and then hashes the result.
    * This hash can then be used to sign the provided transaction input.
@@ -319,7 +319,7 @@ class Transaction {
     const buffer = new Uint8Array(txTmp.byteLength(false) + 4);
     tools.writeInt32(buffer, buffer.length - 4, hashType, 'LE');
     txTmp.__toBuffer(buffer, 0, false);
-    return bcrypto.hash256(buffer);
+    return bcrypto.sha256(buffer);
   }
   hashForWitnessV1(inIndex, prevOutScripts, values, hashType, leafHash, annex) {
     // https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki#common-signature-message
@@ -481,7 +481,7 @@ class Transaction {
         bufferWriter.writeSlice(txIn.hash);
         bufferWriter.writeUInt32(txIn.index);
       });
-      hashPrevouts = bcrypto.hash256(tbuffer);
+      hashPrevouts = bcrypto.sha256(tbuffer);
     }
     if (
       !(hashType & Transaction.SIGHASH_ANYONECANPAY) &&
@@ -493,7 +493,7 @@ class Transaction {
       this.ins.forEach(txIn => {
         bufferWriter.writeUInt32(txIn.sequence);
       });
-      hashSequence = bcrypto.hash256(tbuffer);
+      hashSequence = bcrypto.sha256(tbuffer);
     }
     if (
       (hashType & 0x1f) !== Transaction.SIGHASH_SINGLE &&
@@ -508,7 +508,7 @@ class Transaction {
         bufferWriter.writeInt64(out.value);
         bufferWriter.writeVarSlice(out.script);
       });
-      hashOutputs = bcrypto.hash256(tbuffer);
+      hashOutputs = bcrypto.sha256(tbuffer);
     } else if (
       (hashType & 0x1f) === Transaction.SIGHASH_SINGLE &&
       inIndex < this.outs.length
@@ -518,7 +518,7 @@ class Transaction {
       bufferWriter = new bufferutils_js_1.BufferWriter(tbuffer, 0);
       bufferWriter.writeInt64(output.value);
       bufferWriter.writeVarSlice(output.script);
-      hashOutputs = bcrypto.hash256(tbuffer);
+      hashOutputs = bcrypto.sha256(tbuffer);
     }
     tbuffer = new Uint8Array(156 + varSliceSize(prevOutScript));
     bufferWriter = new bufferutils_js_1.BufferWriter(tbuffer, 0);
@@ -534,12 +534,12 @@ class Transaction {
     bufferWriter.writeSlice(hashOutputs);
     bufferWriter.writeUInt32(this.locktime);
     bufferWriter.writeUInt32(hashType);
-    return bcrypto.hash256(tbuffer);
+    return bcrypto.sha256(tbuffer);
   }
   getHash(forWitness) {
     // wtxid for coinbase is always 32 bytes of 0x00
     if (forWitness && this.isCoinbase()) return new Uint8Array(32);
-    return bcrypto.hash256(this.__toBuffer(undefined, undefined, forWitness));
+    return bcrypto.sha256(this.__toBuffer(undefined, undefined, forWitness));
   }
   getId() {
     // transaction hash's are displayed in reverse order

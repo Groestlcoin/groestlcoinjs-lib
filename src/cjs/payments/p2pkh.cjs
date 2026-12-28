@@ -55,7 +55,7 @@ const networks_js_1 = require('../networks.cjs');
 const bscript = __importStar(require('../script.cjs'));
 const types_js_1 = require('../types.cjs');
 const lazy = __importStar(require('./lazy.cjs'));
-const bs58check_1 = __importDefault(require('bs58check'));
+const bs58grscheck_1 = __importDefault(require('bs58grscheck'));
 const tools = __importStar(require('uint8array-tools'));
 const v = __importStar(require('valibot'));
 const OPS = bscript.OPS;
@@ -88,7 +88,7 @@ function p2pkh(a, opts) {
     a,
   );
   const _address = lazy.value(() => {
-    const payload = bs58check_1.default.decode(a.address);
+    const payload = bs58grscheck_1.default.decode(a.address);
     const version = tools.readUInt8(payload, 0);
     const hash = payload.slice(1);
     return { version, hash };
@@ -103,7 +103,7 @@ function p2pkh(a, opts) {
     const payload = new Uint8Array(21);
     tools.writeUInt8(payload, 0, network.pubKeyHash);
     payload.set(o.hash, 1);
-    return bs58check_1.default.encode(payload);
+    return bs58grscheck_1.default.encode(payload);
   });
   lazy.prop(o, 'hash', () => {
     if (a.output) return a.output.slice(3, 23);

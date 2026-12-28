@@ -1,15 +1,18 @@
 import * as assert from 'assert';
-import * as BIP32Factory from 'bip32';
+import * as BIP32Factory from 'bip32grs';
 import * as ecc from 'tiny-secp256k1';
 import * as crypto from 'crypto';
-import ECPairFactory from 'ecpair';
+import ECPairFactory from 'ecpairgrs';
 import { describe, it } from 'mocha';
 
 import { convertScriptTree } from './payments.utils.js';
-import { LEAF_VERSION_TAPSCRIPT } from 'bitcoinjs-lib/src/payments/bip341';
-import { tapTreeToList, tapTreeFromList } from 'bitcoinjs-lib/src/psbt/bip371';
-import type { Taptree } from 'bitcoinjs-lib/src/types';
-import { initEccLib } from 'bitcoinjs-lib';
+import { LEAF_VERSION_TAPSCRIPT } from 'groestlcoinjs-lib/src/payments/bip341';
+import {
+  tapTreeToList,
+  tapTreeFromList,
+} from 'groestlcoinjs-lib/src/psbt/bip371';
+import type { Taptree } from 'groestlcoinjs-lib/src/types';
+import { initEccLib } from 'groestlcoinjs-lib';
 import * as tools from 'uint8array-tools';
 
 const rng = (size: number) => crypto.randomBytes(size);
@@ -26,7 +29,7 @@ import {
   SignerAsync,
   toXOnly,
   Transaction,
-} from 'bitcoinjs-lib';
+} from 'groestlcoinjs-lib';
 
 import preFixtures from './fixtures/psbt.json';
 import taprootFixtures from './fixtures/p2tr.json';
@@ -1448,11 +1451,11 @@ describe(`Psbt`, () => {
 
   describe('create 1-to-1 transaction', () => {
     const alice = ECPair.fromWIF(
-      'L2uPYXe17xSTqbCjZvL2DsyXPCbXspvcu5mHLDYUgzdUbZGSKrSr',
+      'L2uPYXe17xSTqbCjZvL2DsyXPCbXspvcu5mHLDYUgzdUbZJSAtva',
     );
     const psbt = new Psbt();
     psbt.addInput({
-      hash: '7d067b4a697a09d2c3cff7d4d9506c9955e93bff41bf82d439da7d030382bc3e',
+      hash: '74c19981d0e526978091413d7c4b0dfbb02cf57822a6d45caf7a33926392e823',
       index: 0,
       nonWitnessUtxo: Buffer.from(
         '0200000001f9f34e95b9d5c8abcd20fc5bd4a825d1517be62f0f775e5f36da944d9' +
@@ -1466,7 +1469,7 @@ describe(`Psbt`, () => {
       sighashType: 1,
     });
     psbt.addOutput({
-      address: '1KRMKfeZcmosxALVYESdPNez1AP1mEtywp',
+      address: 'Fob4maNwBGVRPmMcRLS6qtTJfKeySAMsWq',
       value: 80000n,
     });
     psbt.signInput(0, alice);
@@ -1482,12 +1485,12 @@ describe(`Psbt`, () => {
     assert.strictEqual(psbt.outputHasPubkey(0, alice.publicKey), false);
     assert.strictEqual(
       psbt.extractTransaction().toHex(),
-      '02000000013ebc8203037dda39d482bf41ff3be955996c50d9d4f7cfc3d2097a694a7' +
-        'b067d000000006b483045022100931b6db94aed25d5486884d83fc37160f37f3368c0' +
-        'd7f48c757112abefec983802205fda64cff98c849577026eb2ce916a50ea70626a766' +
-        '9f8596dd89b720a26b4d501210365db9da3f8a260078a7e8f8b708a1161468fb2323f' +
-        'fda5ec16b261ec1056f455ffffffff0180380100000000001976a914ca0d36044e0dc' +
-        '08a22724efa6f6a07b0ec4c79aa88ac00000000',
+      '020000000123e8926392337aaf5cd4a62278f52cb0fb0d4b7c3d4191809726e5d081' +
+        '99c174000000006b483045022100caf852c7c85d93a68fc1684436211eb6fb1a88e2' +
+        '9df20810714cd704a2f22e8a02207663dd24e377d7c29787e6c6b98ec2cfed56a4a' +
+        'd5d4ab5e516150445b5eb7bdd01210365db9da3f8a260078a7e8f8b708a1161468fb' +
+        '2323ffda5ec16b261ec1056f455ffffffff0180380100000000001976a914ca0d360' +
+        '44e0dc08a22724efa6f6a07b0ec4c79aa88ac00000000',
     );
   });
 
@@ -1597,7 +1600,7 @@ describe(`Psbt`, () => {
 
     it('.txOutputs is exposed as a readonly clone', () => {
       const psbt = new Psbt();
-      const address = '1LukeQU5jwebXbMLDVydeH4vFSobRV9rkj';
+      const address = 'Fq5U6KCTJSL8yCNT6by76nsEuc5Yxpkh2C';
       const value = 100000n;
       psbt.addOutput({ address, value });
 

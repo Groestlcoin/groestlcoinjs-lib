@@ -1,9 +1,9 @@
 import * as assert from 'assert';
-import BIP32Factory from 'bip32';
+import BIP32Factory from 'bip32grs';
 import * as ecc from 'tiny-secp256k1';
 import * as bip39 from 'bip39';
 import { describe, it } from 'mocha';
-import * as bitcoin from 'bitcoinjs-lib';
+import * as bitcoin from 'groestlcoinjs-lib';
 
 const bip32 = BIP32Factory(ecc);
 
@@ -11,7 +11,7 @@ function getAddress(node: any, network?: any): string {
   return bitcoin.payments.p2pkh({ pubkey: node.publicKey, network }).address!;
 }
 
-describe('bitcoinjs-lib (BIP32)', () => {
+describe('groestlcoinjs-lib (BIP32)', () => {
   it('can import a BIP32 testnet xpriv and export to WIF', () => {
     const xpriv =
       'tprv8ZgxMBicQKsPd7Uf69XL1XwhmjHopUGep8GuEiJDZmbQz6o58LninorQAfcKZWARbtRtfnLcJ5MQ2AtHcQJCCRUcMRvmDUjyEmNUWwx8UbK';
@@ -48,7 +48,7 @@ describe('bitcoinjs-lib (BIP32)', () => {
     );
   });
 
-  it('can create a BIP32, bitcoin, account 0, external address', () => {
+  it('can create a BIP32, groestlcoin, account 0, external address', () => {
     const path = "m/0'/0/0";
     const root = bip32.fromSeed(
       Buffer.from(
@@ -72,7 +72,7 @@ describe('bitcoinjs-lib (BIP32)', () => {
     );
   });
 
-  it('can create a BIP44, bitcoin, account 0, external address', () => {
+  it('can create a BIP44, groestlcoin, account 0, external address', () => {
     const root = bip32.fromSeed(
       Buffer.from(
         'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd',
@@ -100,7 +100,7 @@ describe('bitcoinjs-lib (BIP32)', () => {
     );
   });
 
-  it('can create a BIP49, bitcoin testnet, account 0, external address', () => {
+  it('can create a BIP49, groestlcoin testnet, account 0, external address', () => {
     const mnemonic =
       'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about';
     const seed = bip39.mnemonicToSeedSync(mnemonic);

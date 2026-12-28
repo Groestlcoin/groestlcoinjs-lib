@@ -128,7 +128,7 @@ export class Block {
     );
   }
   getHash() {
-    return bcrypto.hash256(this.toBuffer(true));
+    return bcrypto.groestl(this.toBuffer(true));
   }
   getId() {
     return tools.toHex(reverseBuffer(this.getHash()));
